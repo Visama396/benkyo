@@ -14,11 +14,21 @@ Aplicar los archivos **en orden de nombre** (la marca de tiempo los ordena).
 
 ## Historial
 
-| Archivo                                          | Contenido                                                                                                                                                                                                         |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `20261017090000_drop_legacy_learning_tables.sql` | Elimina las tablas de un proyecto de aprendizaje anterior: `courses`, `lessons`, `lesson_content_blocks`, `lesson_tags`, `tags`.                                                                                  |
-| `20261017091000_create_user_profiles.sql`        | `benkyo_current_account_id()`, `benkyo_set_updated_at()`, la tabla `user_profiles` (clave `account_id`) y sus políticas RLS.                                                                                      |
-| `20261017092000_pokevisa_supabase_auth.sql`      | Pasa PokéVisa a Supabase Auth: elimina `accounts.password_hash`, la RPC `change_password`, y endurece `accounts` (sin escritura desde el cliente). Aplicar **después** de desplegar el nuevo cliente de PokéVisa. |
+| Archivo                                             | Contenido                                                                                                                                                                                                         |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `20261017090000_drop_legacy_learning_tables.sql`    | Elimina las tablas de un proyecto de aprendizaje anterior: `courses`, `lessons`, `lesson_content_blocks`, `lesson_tags`, `tags`.                                                                                  |
+| `20261017091000_create_user_profiles.sql`           | `benkyo_current_account_id()`, `benkyo_set_updated_at()`, la tabla `user_profiles` (clave `account_id`) y sus políticas RLS.                                                                                      |
+| `20261017092000_pokevisa_supabase_auth.sql`         | Pasa PokéVisa a Supabase Auth: elimina `accounts.password_hash`, la RPC `change_password`, y endurece `accounts` (sin escritura desde el cliente). Aplicar **después** de desplegar el nuevo cliente de PokéVisa. |
+| `20261017100000_create_learning_content_tables.sql` | Contenido lingüístico mínimo: `learning_items`, `vocabulary` y `vocabulary_readings`. Solo lectura desde el cliente.                                                                                              |
+| `20261017101000_create_review_tables.sql`           | Motor de repetición: `review_cards`, `review_logs` y las funciones `benkyo_record_review` (guarda estado e historial en una transacción, idempotente) y `benkyo_create_new_cards`.                                |
+
+## Datos de ejemplo
+
+`seed.sql` inserta una lista corta de vocabulario N5 para poder probar la sesión
+de estudio mientras no existe el contenido real (Fase 3). Se ejecuta igual que
+una migración, **después** de `20261017100000_create_learning_content_tables.sql`,
+y es idempotente: volver a ejecutarlo no duplica nada. Las filas quedan marcadas
+con `source = 'seed'` para poder localizarlas y reemplazarlas.
 
 ## Identidad compartida
 
