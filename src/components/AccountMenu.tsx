@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { onAccountUpdated } from '../lib/account-events';
 import { getCurrentAccount, logout, type Account } from '../lib/supabase/auth';
 import { getSupabaseBrowserClient } from '../lib/supabase/client';
 
@@ -41,9 +42,15 @@ export default function AccountMenu({ variant = 'sidebar' }: Props) {
 			setTimeout(refresh, 0);
 		});
 
+		// El perfil avisa por su cuenta cuando cambia el nombre visible.
+		const unsubscribe = onAccountUpdated(() => {
+			void refresh();
+		});
+
 		return () => {
 			active = false;
 			data.subscription.unsubscribe();
+			unsubscribe();
 		};
 	}, []);
 
@@ -78,14 +85,15 @@ export default function AccountMenu({ variant = 'sidebar' }: Props) {
 
 	return (
 		<div className={containerClass}>
-			<span
+			<a
+				href="/profile"
 				className={[
-					'text-sm font-medium text-slate-900',
-					isSidebar ? 'px-3' : 'truncate',
+					'rounded-md text-sm font-medium text-slate-900 transition-colors hover:bg-slate-100',
+					isSidebar ? 'px-3 py-2' : 'truncate px-2 py-2',
 				].join(' ')}
 			>
 				{name}
-			</span>
+			</a>
 			<button
 				type="button"
 				onClick={handleLogout}

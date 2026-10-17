@@ -67,6 +67,21 @@ export function validatePassword(password: string): string | null {
 }
 
 /**
+ * Comprueba que la contraseña y su confirmación coinciden.
+ * Devuelve el motivo del rechazo, o `null` si son iguales.
+ */
+export function validatePasswordConfirmation(
+	password: string,
+	confirmation: string,
+): string | null {
+	if (password !== confirmation) {
+		return 'Las contraseñas no coinciden.';
+	}
+
+	return null;
+}
+
+/**
  * Traduce los mensajes genéricos de Supabase Auth a algo accionable.
  * Sin esto, «Invalid login credentials» y «Email not confirmed» se confunden.
  */

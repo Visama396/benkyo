@@ -10,6 +10,7 @@ import {
 	register,
 	updateDisplayName,
 	validatePassword,
+	validatePasswordConfirmation,
 	validateUsername,
 } from '../../src/lib/supabase/auth';
 
@@ -92,6 +93,27 @@ describe('validatePassword', () => {
 	it('exige una longitud mínima', () => {
 		expect(validatePassword('123')).toMatch(/al menos 4/);
 		expect(validatePassword('1234')).toBeNull();
+	});
+});
+
+describe('validatePasswordConfirmation', () => {
+	it('acepta contraseñas iguales', () => {
+		expect(validatePasswordConfirmation('secreto', 'secreto')).toBeNull();
+	});
+
+	it('rechaza contraseñas distintas', () => {
+		expect(validatePasswordConfirmation('secreto', 'secreta')).toMatch(
+			/no coinciden/,
+		);
+	});
+
+	it('distingue mayúsculas y espacios', () => {
+		expect(validatePasswordConfirmation('Secreto', 'secreto')).toMatch(
+			/no coinciden/,
+		);
+		expect(validatePasswordConfirmation('secreto ', 'secreto')).toMatch(
+			/no coinciden/,
+		);
 	});
 });
 
