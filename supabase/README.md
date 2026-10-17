@@ -14,10 +14,11 @@ Aplicar los archivos **en orden de nombre** (la marca de tiempo los ordena).
 
 ## Historial
 
-| Archivo                                          | Contenido                                                                                                                        |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `20261017090000_drop_legacy_learning_tables.sql` | Elimina las tablas de un proyecto de aprendizaje anterior: `courses`, `lessons`, `lesson_content_blocks`, `lesson_tags`, `tags`. |
-| `20261017091000_create_user_profiles.sql`        | `benkyo_current_account_id()`, `benkyo_set_updated_at()`, la tabla `user_profiles` (clave `account_id`) y sus políticas RLS.     |
+| Archivo                                          | Contenido                                                                                                                                                                                                         |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `20261017090000_drop_legacy_learning_tables.sql` | Elimina las tablas de un proyecto de aprendizaje anterior: `courses`, `lessons`, `lesson_content_blocks`, `lesson_tags`, `tags`.                                                                                  |
+| `20261017091000_create_user_profiles.sql`        | `benkyo_current_account_id()`, `benkyo_set_updated_at()`, la tabla `user_profiles` (clave `account_id`) y sus políticas RLS.                                                                                      |
+| `20261017092000_pokevisa_supabase_auth.sql`      | Pasa PokéVisa a Supabase Auth: elimina `accounts.password_hash`, la RPC `change_password`, y endurece `accounts` (sin escritura desde el cliente). Aplicar **después** de desplegar el nuevo cliente de PokéVisa. |
 
 ## Identidad compartida
 
@@ -28,6 +29,11 @@ La identidad vive en la tabla compartida `accounts`, que **ya existe** y no se c
 - El alta y el enlace los hace `public.ensure_account_link(p_username, p_display_name)`,
   también existente; no se redefine en este proyecto.
 
+Las contraseñas las gestiona Supabase Auth (`auth.users`). `accounts` no guarda
+credenciales: la columna `password_hash` se eliminó en
+`20261017092000_pokevisa_supabase_auth.sql`, junto con la RPC heredada
+`change_password(uuid, text, text)`.
+
 ## Aviso
 
 Este proyecto comparte base de datos con proyectos anteriores (`wakfurewards`,
@@ -37,15 +43,15 @@ Este proyecto comparte base de datos con proyectos anteriores (`wakfurewards`,
 - No se eliminan tablas ajenas sin confirmarlo antes.
 - Las tablas nuevas se crean con RLS activado y sin permisos para `anon`.
 
-### Pendiente de revisar: `accounts` sin RLS
+### `accounts`: escritura cerrada
 
-A fecha de hoy, la clave anónima (pública, viaja al navegador) permite leer todas las
-filas de `accounts`, incluida la columna `password_hash`. Es una situación heredada de
-los otros proyectos y afecta a todos los que comparten la base de datos.
+`accounts` tiene RLS activado y los clientes (`anon`, `authenticated`) **solo**
+pueden leer. La escritura pasa por `ensure_account_link` (security definer) y por
+`service_role`. La lectura sigue siendo pública porque los nombres (`username`,
+`display_name`) son datos del juego: pre-chequeo de registro en viplay/benkyo y
+amigos/buscador en PokéVisa. No queda ninguna columna sensible que exponer.
 
-Opciones a valorar antes de tocar la tabla:
-
-1. Activar RLS en `accounts` con una política de lectura de la fila propia
-   (`auth_id = auth.uid()`). Hay que verificar antes cada proyecto que la usa.
-2. Vaciar `password_hash` de las filas que ya usan Supabase Auth (`auth_id` no nulo),
-   porque ese valor queda en desuso y no debe seguir almacenado.
+Pendiente, fuera del alcance de Benkyo: las tablas propias de PokéVisa
+(`player_profiles`, `player_team`, `saved_dungeons`, `friends`…) siguen con
+políticas `using (true)`, así que cualquier `anon` puede leerlas y escribirlas por
+`id`. Mismo patrón heredado; conviene endurecerlo cuando se retome ese proyecto.
