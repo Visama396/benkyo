@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 
 import {
+	changePassword,
 	fakeEmail,
 	friendlyAuthError,
 	getCurrentAccount,
@@ -25,12 +26,21 @@ interface StubOptions {
 	rpcResult?: { data: unknown; error: unknown };
 	signUpResult?: { data: unknown; error: unknown };
 	signInResult?: { data: unknown; error: unknown };
+	signOutResult?: { error: unknown };
+	updateUserResult?: { error: unknown };
 	user?: { id: string } | null;
 }
 
 /** Cliente falso: evita red y variables de entorno en las pruebas unitarias. */
 function stubClient(options: StubOptions = {}): SupabaseClient {
-	const { accountRow = null, rpcResult, signUpResult, signInResult } = options;
+	const {
+		accountRow = null,
+		rpcResult,
+		signUpResult,
+		signInResult,
+		signOutResult,
+		updateUserResult,
+	} = options;
 	const user =
 		options.user === undefined ? { id: 'auth-user-1' } : options.user;
 
@@ -41,8 +51,8 @@ function stubClient(options: StubOptions = {}): SupabaseClient {
 				signUpResult ?? { data: { user: { id: 'auth-user-1' } }, error: null },
 			signInWithPassword: async () =>
 				signInResult ?? { data: { user: { id: 'auth-user-1' } }, error: null },
-			signOut: async () => ({ error: null }),
-			updateUser: async () => ({ error: null }),
+			signOut: async () => signOutResult ?? { error: null },
+			updateUser: async () => updateUserResult ?? { error: null },
 		},
 		from: () => ({
 			select: () => ({
@@ -267,5 +277,48 @@ describe('getCurrentAccount', () => {
 		await expect(
 			getCurrentAccount(stubClient({ accountRow: ACCOUNT_ROW })),
 		).resolves.toEqual(ACCOUNT_ROW);
+	});
+});
+
+describe('changePassword', () => {
+	it('rechaza contraseñas cortas sin llamar a Supabase', async () => {
+		const result = await changePassword('123', stubClient());
+
+		expect(result.ok).toBe(false);
+		expect(result).toMatchObject({
+			error: expect.stringMatching(/al menos 4/),
+		});
+	});
+
+	it('cambia la contraseña y cierra las demás sesiones', async () => {
+		const result = await changePassword('secreto', stubClient());
+
+		expect(result).toEqual({ ok: true, othersSignedOut: true });
+	});
+
+	it('avisa si no se pudieron cerrar las demás sesiones', async () => {
+		const result = await changePassword(
+			'secreto',
+			stubClient({ signOutResult: { error: { message: 'red caída' } } }),
+		);
+
+		// La contraseña sí se cambió, así que no es un error total.
+		expect(result).toEqual({ ok: true, othersSignedOut: false });
+	});
+
+	it('traduce el error de Supabase', async () => {
+		const result = await changePassword(
+			'secreto',
+			stubClient({
+				updateUserResult: {
+					error: { message: 'Invalid login credentials' },
+				},
+			}),
+		);
+
+		expect(result).toEqual({
+			ok: false,
+			error: 'Usuario o contraseña incorrectos.',
+		});
 	});
 });

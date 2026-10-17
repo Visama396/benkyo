@@ -22,6 +22,9 @@ export interface Account {
 export type AuthResult =
 	{ ok: true; account: Account } | { ok: false; error: string };
 
+export type ChangePasswordResult =
+	{ ok: true; othersSignedOut: boolean } | { ok: false; error: string };
+
 export const USERNAME_MIN_LENGTH = 3;
 export const USERNAME_MAX_LENGTH = 16;
 export const PASSWORD_MIN_LENGTH = 4;
@@ -300,11 +303,17 @@ export async function updateDisplayName(
 	return { ok: true, account: toAccount(data) };
 }
 
-/** Cambia la contraseña del usuario autenticado. */
+/**
+ * Cambia la contraseña del usuario autenticado.
+ *
+ * Después cierra las demás sesiones: si la contraseña se ha filtrado, los otros
+ * dispositivos pierden el acceso. El ámbito `others` no cierra la sesión actual.
+ * `othersSignedOut` indica si ese cierre se pudo completar.
+ */
 export async function changePassword(
 	newPassword: string,
 	client?: SupabaseClient,
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<ChangePasswordResult> {
 	const passwordError = validatePassword(newPassword);
 	if (passwordError) {
 		return { ok: false, error: passwordError };
@@ -317,5 +326,9 @@ export async function changePassword(
 		return { ok: false, error: friendlyAuthError(error.message) };
 	}
 
-	return { ok: true };
+	const { error: othersError } = await supabase.auth.signOut({
+		scope: 'others',
+	});
+
+	return { ok: true, othersSignedOut: !othersError };
 }

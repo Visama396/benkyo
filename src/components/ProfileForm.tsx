@@ -11,13 +11,20 @@ import {
 	type Account,
 } from '../lib/supabase/auth';
 
-type Status = { kind: 'ok' | 'error'; text: string } | null;
+type StatusKind = 'ok' | 'warn' | 'error';
+type Status = { kind: StatusKind; text: string } | null;
 
 const fieldClass =
 	'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-slate-500';
 
 const buttonClass =
 	'self-start rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-700 disabled:opacity-50';
+
+const statusClass: Record<StatusKind, string> = {
+	ok: 'text-sm text-emerald-700',
+	warn: 'text-sm text-amber-700',
+	error: 'text-sm text-red-600',
+};
 
 function StatusMessage({ status }: { status: Status }) {
 	if (!status) {
@@ -27,11 +34,7 @@ function StatusMessage({ status }: { status: Status }) {
 	return (
 		<p
 			role={status.kind === 'error' ? 'alert' : 'status'}
-			className={
-				status.kind === 'error'
-					? 'text-sm text-red-600'
-					: 'text-sm text-emerald-700'
-			}
+			className={statusClass[status.kind]}
 		>
 			{status.text}
 		</p>
@@ -127,7 +130,17 @@ export default function ProfileForm() {
 
 		setPassword('');
 		setConfirmation('');
-		setPasswordStatus({ kind: 'ok', text: 'Contraseña actualizada.' });
+		setPasswordStatus(
+			result.othersSignedOut
+				? {
+						kind: 'ok',
+						text: 'Contraseña actualizada. Se ha cerrado la sesión en los demás dispositivos.',
+					}
+				: {
+						kind: 'warn',
+						text: 'Contraseña actualizada, pero no se han podido cerrar las demás sesiones.',
+					},
+		);
 		setSavingPassword(false);
 	}
 
@@ -196,8 +209,8 @@ export default function ProfileForm() {
 				<div>
 					<h2 className="text-lg font-semibold">Contraseña</h2>
 					<p className="text-sm text-slate-500">
-						Cambia la contraseña de tu cuenta. Usa una que no emplees en otro
-						sitio.
+						Cambia la contraseña de tu cuenta. Se cerrará la sesión en los demás
+						dispositivos, pero esta se queda abierta.
 					</p>
 				</div>
 
