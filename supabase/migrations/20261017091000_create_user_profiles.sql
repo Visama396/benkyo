@@ -1,7 +1,39 @@
 -- Fase 1 — Base visual y autenticación.
--- Perfil personal vinculado a Supabase Auth, con RLS activado.
+-- Datos propios de Benkyo para cada usuario, enlazados a la tabla compartida
+-- `accounts`.
 --
--- Se aplica después de `20261017090000_drop_legacy_learning_tables.sql`.
+-- La identidad NO se define aquí: la gestiona la tabla compartida `accounts`
+-- (id, username, display_name, auth_id → auth.users), igual que en el resto de
+-- proyectos de esta base de datos. El alta de la fila y su enlace con el
+-- usuario de Supabase Auth los hace la función existente
+-- `public.ensure_account_link(p_username, p_display_name)`.
+--
+-- Requisitos previos:
+--   - `accounts` existe (la creó otro proyecto de esta base de datos).
+--   - `20261017090000_drop_legacy_learning_tables.sql` aplicada antes.
+
+-- ---------------------------------------------------------------------------
+-- Identidad del usuario actual
+-- ---------------------------------------------------------------------------
+
+-- Traduce `auth.uid()` (Supabase Auth) a la clave que usan las tablas propias:
+-- `accounts.id`. Centraliza la correspondencia para que todas las políticas RLS
+-- de Benkyo se escriban igual, y para no depender de si `accounts` tiene RLS.
+create or replace function public.benkyo_current_account_id()
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+	select id from public.accounts where auth_id = (select auth.uid());
+$$;
+
+comment on function public.benkyo_current_account_id() is
+	'Devuelve el accounts.id del usuario autenticado actual, o null si no hay sesión.';
+
+revoke all on function public.benkyo_current_account_id() from public;
+grant execute on function public.benkyo_current_account_id() to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Utilidad compartida: mantener `updated_at` al día.
@@ -31,8 +63,7 @@ comment on function public.benkyo_set_updated_at() is
 -- ---------------------------------------------------------------------------
 
 create table if not exists public.user_profiles (
-	id uuid primary key references auth.users (id) on delete cascade,
-	display_name text,
+	account_id uuid primary key references public.accounts (id) on delete cascade,
 	interface_language text not null default 'es',
 	daily_goal integer not null default 20 check (daily_goal >= 0),
 	created_at timestamptz not null default now(),
@@ -40,7 +71,7 @@ create table if not exists public.user_profiles (
 );
 
 comment on table public.user_profiles is
-	'Perfil del usuario. Una fila por usuario de Supabase Auth.';
+	'Ajustes de Benkyo por usuario. La identidad vive en `accounts`; aquí solo se guarda lo propio de esta aplicación.';
 
 comment on column public.user_profiles.daily_goal is
 	'Objetivo diario de repasos. Configurable por el usuario.';
@@ -52,41 +83,12 @@ create trigger user_profiles_set_updated_at
 	execute function public.benkyo_set_updated_at();
 
 -- ---------------------------------------------------------------------------
--- Perfil automático al crear un usuario
--- ---------------------------------------------------------------------------
-
-create or replace function public.benkyo_handle_new_user()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-	insert into public.user_profiles (id, display_name)
-	values (new.id, new.raw_user_meta_data ->> 'display_name')
-	on conflict (id) do nothing;
-
-	return new;
-end;
-$$;
-
-comment on function public.benkyo_handle_new_user() is
-	'Crea el perfil al registrarse un usuario nuevo.';
-
--- Nombre propio para no interferir con los disparadores de otros proyectos.
-drop trigger if exists benkyo_on_auth_user_created on auth.users;
-create trigger benkyo_on_auth_user_created
-	after insert on auth.users
-	for each row
-	execute function public.benkyo_handle_new_user();
-
--- ---------------------------------------------------------------------------
 -- Permisos y RLS
 -- ---------------------------------------------------------------------------
 
 alter table public.user_profiles enable row level security;
 
--- El perfil es privado: nadie lo lee sin autenticarse.
+-- Son datos privados: sin acceso anónimo.
 revoke all on public.user_profiles from anon;
 grant select, insert, update on public.user_profiles to authenticated;
 grant all on public.user_profiles to service_role;
@@ -96,19 +98,19 @@ create policy "user_profiles: leer el propio perfil"
 	on public.user_profiles
 	for select
 	to authenticated
-	using ((select auth.uid()) = id);
+	using (account_id = (select public.benkyo_current_account_id()));
 
 drop policy if exists "user_profiles: crear el propio perfil" on public.user_profiles;
 create policy "user_profiles: crear el propio perfil"
 	on public.user_profiles
 	for insert
 	to authenticated
-	with check ((select auth.uid()) = id);
+	with check (account_id = (select public.benkyo_current_account_id()));
 
 drop policy if exists "user_profiles: actualizar el propio perfil" on public.user_profiles;
 create policy "user_profiles: actualizar el propio perfil"
 	on public.user_profiles
 	for update
 	to authenticated
-	using ((select auth.uid()) = id)
-	with check ((select auth.uid()) = id);
+	using (account_id = (select public.benkyo_current_account_id()))
+	with check (account_id = (select public.benkyo_current_account_id()));
