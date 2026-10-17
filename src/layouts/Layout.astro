@@ -1,4 +1,6 @@
 ---
+import { ClientRouter } from 'astro:transitions';
+
 import AccountMenu from '../components/AccountMenu.tsx';
 import NavLinks from '../components/NavLinks.astro';
 import '../styles/global.css';
@@ -18,6 +20,7 @@ const { title = 'Benkyo' } = Astro.props;
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
+		<ClientRouter />
 	</head>
 	<body class="min-h-dvh bg-white text-slate-900">
 		<a
@@ -34,14 +37,18 @@ const { title = 'Benkyo' } = Astro.props;
 			<nav aria-label="Navegación principal">
 				<NavLinks variant="sidebar" />
 			</nav>
-			<AccountMenu client:load />
+			<AccountMenu client:load transition:persist="menu-cuenta-lateral" />
 		</aside>
 
 		<header class="sticky top-0 z-10 flex h-14 items-center border-b border-slate-200 bg-white px-4 md:hidden">
 			<a href="/" class="text-lg font-bold">
 				Benkyo
 			</a>
-			<AccountMenu variant="header" client:load />
+			<AccountMenu
+				variant="header"
+				client:load
+				transition:persist="menu-cuenta-cabecera"
+			/>
 		</header>
 
 		<div class="md:pl-56">
