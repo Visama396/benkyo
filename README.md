@@ -12,6 +12,13 @@ cp .env.example .env   # fill in your own values
 bun dev
 ```
 
+## 🔐 Cuentas
+
+La identidad vive en la tabla compartida `accounts` del proyecto de Supabase: las
+mismas cuentas sirven para los demás proyectos de esa base de datos. Se entra con
+usuario y contraseña desde `/login`; no hace falta correo electrónico (internamente
+se usa `usuario@app.local`).
+
 ## 🧞 Commands
 
 All commands are run from the root of the project:

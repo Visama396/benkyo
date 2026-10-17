@@ -22,6 +22,28 @@ export function normalizePath(pathname: string): string {
 }
 
 /**
+ * Devuelve un destino interno seguro para redirigir tras el acceso.
+ *
+ * El parámetro `?next=` lo controla quien enlaza, así que se descartan los
+ * destinos externos o de protocolo (`https://…`, `//host`, `/\host`) para no
+ * abrir una redirección.
+ */
+export function sanitizeRedirect(
+	path: string | null | undefined,
+	fallback = '/',
+): string {
+	if (!path || !path.startsWith('/')) {
+		return fallback;
+	}
+
+	if (path.startsWith('//') || path.startsWith('/\\')) {
+		return fallback;
+	}
+
+	return path;
+}
+
+/**
  * Indica si un elemento de navegación corresponde a la ruta actual.
  * Una sección sigue activa en sus subrutas, por ejemplo `/study/kanji`.
  */

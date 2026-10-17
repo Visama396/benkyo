@@ -1,0 +1,19 @@
+---
+import AuthForm from '../../components/AuthForm.tsx';
+import Layout from '../../layouts/Layout.astro';
+
+// `next` lo usa el futuro guardián de rutas para volver al destino original;
+// AuthForm lo valida antes de redirigir.
+const next = Astro.url.searchParams.get('next') ?? undefined;
+---
+
+<Layout title="Acceso · Benkyo">
+	<h1 class="text-2xl font-bold">Acceso</h1>
+	<p class="text-slate-600">
+		Entra con tu usuario y contraseña, o crea una cuenta nueva. Las cuentas se
+		comparten con el resto de proyectos, así que no hace falta registrarse dos
+		veces.
+	</p>
+
+	<AuthForm next={next} client:load />
+</Layout>

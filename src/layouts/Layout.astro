@@ -1,4 +1,5 @@
 ---
+import AccountMenu from '../components/AccountMenu.tsx';
 import NavLinks from '../components/NavLinks.astro';
 import '../styles/global.css';
 
@@ -33,12 +34,14 @@ const { title = 'Benkyo' } = Astro.props;
 			<nav aria-label="Navegación principal">
 				<NavLinks variant="sidebar" />
 			</nav>
+			<AccountMenu client:load />
 		</aside>
 
 		<header class="sticky top-0 z-10 flex h-14 items-center border-b border-slate-200 bg-white px-4 md:hidden">
 			<a href="/" class="text-lg font-bold">
 				Benkyo
 			</a>
+			<AccountMenu variant="header" client:load />
 		</header>
 
 		<div class="md:pl-56">

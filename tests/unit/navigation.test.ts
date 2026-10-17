@@ -4,6 +4,7 @@ import {
 	isActiveNavItem,
 	NAV_ITEMS,
 	normalizePath,
+	sanitizeRedirect,
 } from '../../src/lib/navigation';
 
 describe('normalizePath', () => {
@@ -47,5 +48,28 @@ describe('isActiveNavItem', () => {
 		expect(isActiveNavItem('/', '/')).toBe(true);
 		expect(isActiveNavItem('/study', '/')).toBe(false);
 		expect(isActiveNavItem('/dictionary', '/')).toBe(false);
+	});
+});
+
+describe('sanitizeRedirect', () => {
+	it('acepta rutas internas', () => {
+		expect(sanitizeRedirect('/study')).toBe('/study');
+		expect(sanitizeRedirect('/courses/n5')).toBe('/courses/n5');
+	});
+
+	it('usa la raíz cuando no hay destino', () => {
+		expect(sanitizeRedirect(null)).toBe('/');
+		expect(sanitizeRedirect(undefined)).toBe('/');
+		expect(sanitizeRedirect('')).toBe('/');
+	});
+
+	it('descarta destinos externos o de protocolo', () => {
+		expect(sanitizeRedirect('https://example.com')).toBe('/');
+		expect(sanitizeRedirect('//example.com')).toBe('/');
+		expect(sanitizeRedirect('/\\example.com')).toBe('/');
+	});
+
+	it('permite indicar otro destino por defecto', () => {
+		expect(sanitizeRedirect('https://example.com', '/login')).toBe('/login');
 	});
 });
