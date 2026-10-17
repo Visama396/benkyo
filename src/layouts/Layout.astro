@@ -1,4 +1,5 @@
 ---
+import NavLinks from '../components/NavLinks.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -17,7 +18,43 @@ const { title = 'Benkyo' } = Astro.props;
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 	</head>
-	<body>
-		<slot />
+	<body class="min-h-dvh bg-white text-slate-900">
+		<a
+			href="#contenido"
+			class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:shadow-md"
+		>
+			Saltar al contenido
+		</a>
+
+		<aside class="hidden border-r border-slate-200 md:fixed md:inset-y-0 md:left-0 md:flex md:w-56 md:flex-col md:gap-6 md:px-4 md:py-6">
+			<a href="/" class="px-3 text-lg font-bold">
+				Benkyo
+			</a>
+			<nav aria-label="Navegación principal">
+				<NavLinks variant="sidebar" />
+			</nav>
+		</aside>
+
+		<header class="sticky top-0 z-10 flex h-14 items-center border-b border-slate-200 bg-white px-4 md:hidden">
+			<a href="/" class="text-lg font-bold">
+				Benkyo
+			</a>
+		</header>
+
+		<div class="md:pl-56">
+			<main
+				id="contenido"
+				class="mx-auto flex max-w-2xl flex-col gap-6 px-4 pb-24 pt-6 md:pb-10"
+			>
+				<slot />
+			</main>
+		</div>
+
+		<nav
+			aria-label="Navegación principal"
+			class="fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white md:hidden"
+		>
+			<NavLinks variant="bottom" />
+		</nav>
 	</body>
 </html>

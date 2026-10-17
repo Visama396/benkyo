@@ -1,0 +1,46 @@
+---
+import { isActiveNavItem, NAV_ITEMS } from '../lib/navigation';
+
+interface Props {
+	variant?: 'sidebar' | 'bottom';
+}
+
+const { variant = 'sidebar' } = Astro.props;
+
+const pathname = Astro.url.pathname;
+const isBottom = variant === 'bottom';
+
+const listClass = isBottom ? 'grid grid-cols-4' : 'flex flex-col gap-1';
+
+const linkClass = (isActive: boolean) => {
+	if (isBottom) {
+		return [
+			'flex min-h-14 flex-col items-center justify-center px-1 py-2 text-xs font-medium',
+			isActive ? 'text-slate-900' : 'text-slate-500 hover:text-slate-900',
+		];
+	}
+
+	return [
+		'block rounded-md px-3 py-2 text-sm font-medium',
+		isActive ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100',
+	];
+};
+---
+
+<ul class={listClass}>
+	{NAV_ITEMS.map((item) => {
+		const isActive = isActiveNavItem(pathname, item.href);
+
+		return (
+			<li class={isBottom ? 'flex' : undefined}>
+				<a
+					href={item.href}
+					aria-current={isActive ? 'page' : undefined}
+					class:list={[...linkClass(isActive), isBottom ? 'w-full' : undefined]}
+				>
+					{item.label}
+				</a>
+			</li>
+		);
+	})}
+</ul>
