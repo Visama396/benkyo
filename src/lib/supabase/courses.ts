@@ -18,6 +18,7 @@ import type {
 	PresentationType,
 } from '../../features/courses/courses';
 import { getSupabaseBrowserClient } from './client';
+import { firstOf } from './rows';
 
 /** Elementos de una lección con su contenido, en una sola consulta. */
 const LESSON_ITEM_SELECT = `
@@ -133,15 +134,6 @@ interface RawLessonRefRow {
 	description: string | null;
 	courses:
 		{ slug: string; title: string } | { slug: string; title: string }[] | null;
-}
-
-/** PostgREST devuelve un objeto o un array según la relación; tomamos el primero. */
-function firstOf<T>(value: T | T[] | null | undefined): T | null {
-	if (Array.isArray(value)) {
-		return value[0] ?? null;
-	}
-
-	return value ?? null;
 }
 
 function toStatus(value: string | null | undefined): LessonStatus {

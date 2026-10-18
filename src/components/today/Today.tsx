@@ -224,6 +224,10 @@ export default function Today() {
 					</p>
 				)}
 			</section>
+
+			<a href="/progress" className="text-sm font-medium underline">
+				Ver mi progreso
+			</a>
 		</div>
 	);
 }

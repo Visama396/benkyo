@@ -10,7 +10,7 @@ const { variant = 'sidebar' } = Astro.props;
 const pathname = Astro.url.pathname;
 const isBottom = variant === 'bottom';
 
-const listClass = isBottom ? 'grid grid-cols-4' : 'flex flex-col gap-1';
+const listClass = isBottom ? 'grid grid-cols-5' : 'flex flex-col gap-1';
 
 const linkClass = (isActive: boolean) => {
 	if (isBottom) {

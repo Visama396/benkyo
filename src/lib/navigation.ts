@@ -8,6 +8,7 @@ export const NAV_ITEMS: NavItem[] = [
 	{ href: '/', label: 'Hoy' },
 	{ href: '/study', label: 'Estudio' },
 	{ href: '/courses', label: 'Cursos' },
+	{ href: '/progress', label: 'Progreso' },
 	{ href: '/dictionary', label: 'Diccionario' },
 ];
 

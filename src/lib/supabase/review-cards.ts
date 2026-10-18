@@ -22,6 +22,7 @@ import type {
 	StudyCard,
 } from '../../features/reviews/study-session';
 import { getSupabaseBrowserClient } from './client';
+import { firstOf, learningItemPrompt } from './rows';
 
 /** Campos de la tarjeta más el contenido lingüístico, en una sola consulta. */
 const CARD_SELECT = `
@@ -133,18 +134,6 @@ interface RawHistoryRow {
 		| null;
 }
 
-/**
- * PostgREST devuelve un objeto o un array según cómo detecte la relación. Como
- * todas las que usamos son a lo sumo de uno, nos quedamos con el primer valor.
- */
-function firstOf<T>(value: T | T[] | null | undefined): T | null {
-	if (Array.isArray(value)) {
-		return value[0] ?? null;
-	}
-
-	return value ?? null;
-}
-
 function toCardState(row: RawCardRow): CardState {
 	return {
 		due: new Date(row.due_at),
@@ -158,31 +147,6 @@ function toCardState(row: RawCardRow): CardState {
 		state: row.state as State,
 		lastReview: row.last_review_at ? new Date(row.last_review_at) : null,
 	};
-}
-
-/** Texto que representa un elemento en el historial, sea del tipo que sea. */
-function itemPrompt(item: RawItem): string | null {
-	const vocabulary = firstOf(item.vocabulary ?? null);
-	if (vocabulary) {
-		return vocabulary.written_form;
-	}
-
-	const kana = firstOf(item.kana ?? null);
-	if (kana) {
-		return kana.character;
-	}
-
-	const kanji = firstOf(item.kanji ?? null);
-	if (kanji) {
-		return kanji.character;
-	}
-
-	const grammar = firstOf(item.grammar_points ?? null);
-	if (grammar) {
-		return grammar.title;
-	}
-
-	return null;
 }
 
 /** Contenido de una tarjeta, según el tipo de elemento al que apunta. */
@@ -380,7 +344,7 @@ export function createSupabaseReviewStore(
 					id: row.id,
 					rating: row.rating as ReviewHistoryEntry['rating'],
 					reviewedAt: new Date(row.reviewed_at),
-					prompt: (item ? itemPrompt(item) : null) ?? '—',
+					prompt: (item ? learningItemPrompt(item) : null) ?? '—',
 					nextDueAt: row.next_due_at ? new Date(row.next_due_at) : null,
 				};
 			});

@@ -1,0 +1,14 @@
+---
+import ProgressOverview from '../../components/progress/ProgressOverview.tsx';
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout title="Progreso · Benkyo">
+	<h1 class="text-2xl font-bold">Progreso</h1>
+	<p class="text-slate-600">
+		Tu actividad diaria, las tarjetas por tipo de contenido, los errores que más
+		se repiten y las lecciones completadas.
+	</p>
+
+	<ProgressOverview client:load />
+</Layout>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import LessonExercises from '../exercises/LessonExercises.tsx';
 import type {
 	LessonDetail,
 	LessonItem,
@@ -269,6 +270,8 @@ export default function LessonView({ courseSlug, lessonSlug }: Props) {
 					))}
 				</ul>
 			)}
+
+			<LessonExercises lessonId={lesson.id} />
 
 			<div className="flex flex-col gap-3 border-t border-slate-200 pt-4">
 				{createdCards !== null ? (
