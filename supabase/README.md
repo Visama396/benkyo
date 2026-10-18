@@ -31,8 +31,16 @@ Aplicar los archivos **en orden de nombre** (la marca de tiempo los ordena).
 
 `seed.sql` inserta el contenido inicial del curso: los 92 kana (hiragana y
 katakana), 30 kanji con sus lecturas, 53 palabras N5 con sus relaciones con los
-kanji, 6 puntos de gramática con frases de ejemplo, 14 ejercicios (de opción
-múltiple y de escritura) y un curso con 10 lecciones.
+kanji, 6 puntos de gramática con frases de ejemplo, 37 ejercicios (34 de opción
+múltiple y 3 de escritura) y un curso con 6 lecciones.
+
+Los kana se estudian en dos lecciones (una por silabario) con el gojūon entero en
+cuadrícula. Sus 15 ejercicios por lección no se escriben a mano: la sección 6 del
+seed los genera a partir del propio contenido, con distractores de la misma fila
+del silabario. Al volver a ejecutar el seed, las antiguas lecciones de kana
+(`hiragana-1/2/3`, `katakana-1/2/3`) se eliminan y sus elementos y ejercicios se
+van con ellas; las tarjetas ya creadas se conservan, porque apuntan al elemento,
+no a la lección.
 
 Es contenido de borrador: cada fila nace con `review_status = 'draft'` y pasa a
 `'reviewed'` cuando se revisa. El vocabulario queda marcado con

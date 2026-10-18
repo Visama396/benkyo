@@ -33,7 +33,7 @@ const LESSON_ITEM_SELECT = `
 			vocabulary_readings ( reading, is_primary ),
 			vocabulary_examples ( example_sentences ( japanese_text, reading_text, spanish_translation ) )
 		),
-		kana ( character, romaji ),
+		kana ( character, romaji, row_group ),
 		kanji (
 			character,
 			meaning_summary,
@@ -74,6 +74,7 @@ interface RawVocabulary {
 interface RawKana {
 	character: string;
 	romaji: string | null;
+	row_group: string | null;
 }
 
 interface RawKanji {
@@ -209,6 +210,7 @@ function toLessonItem(row: RawLessonItemRow): LessonItem | null {
 				reading: primary?.reading ?? null,
 				answer: vocabulary.meaning_summary,
 				extra: null,
+				rowGroup: null,
 				readings: [],
 				examples: toExamples(vocabulary.vocabulary_examples),
 			};
@@ -226,6 +228,7 @@ function toLessonItem(row: RawLessonItemRow): LessonItem | null {
 				reading: null,
 				answer: kana.romaji,
 				extra: null,
+				rowGroup: kana.row_group,
 				readings: [],
 				examples: [],
 			};
@@ -243,6 +246,7 @@ function toLessonItem(row: RawLessonItemRow): LessonItem | null {
 				reading: null,
 				answer: kanji.meaning_summary,
 				extra: null,
+				rowGroup: null,
 				readings: toReadings(kanji.kanji_readings),
 				examples: [],
 			};
@@ -260,6 +264,7 @@ function toLessonItem(row: RawLessonItemRow): LessonItem | null {
 				reading: null,
 				answer: grammar.explanation,
 				extra: grammar.pattern,
+				rowGroup: null,
 				readings: [],
 				examples: toExamples(grammar.grammar_examples),
 			};

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import LessonExercises from '../exercises/LessonExercises.tsx';
+import GojuonGrid from './GojuonGrid.tsx';
 import type {
 	LessonDetail,
 	LessonItem,
@@ -239,6 +240,12 @@ export default function LessonView({ courseSlug, lessonSlug }: Props) {
 
 	const completed = lesson.status === 'completed';
 
+	// Una lección de kana se muestra como la tabla del silabario; el resto, en
+	// tarjetas, porque cada elemento trae lecturas, ejemplos y significados.
+	const isKanaLesson =
+		lesson.items.length > 0 &&
+		lesson.items.every((item) => item.itemType === 'kana');
+
 	return (
 		<div className="flex flex-col gap-5">
 			<div className="flex flex-col gap-1">
@@ -263,6 +270,8 @@ export default function LessonView({ courseSlug, lessonSlug }: Props) {
 				<p className="text-sm text-slate-500">
 					Esta lección todavía no tiene contenido.
 				</p>
+			) : isKanaLesson ? (
+				<GojuonGrid items={lesson.items} />
 			) : (
 				<ul className="flex flex-col gap-3">
 					{lesson.items.map((item) => (

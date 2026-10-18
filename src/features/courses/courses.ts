@@ -59,8 +59,10 @@ export interface LessonItem {
 	reading: string | null;
 	/** Significado, traducción o explicación. */
 	answer: string | null;
-	/** Dato adicional: el romaji de un kana, por ejemplo. */
+	/** Dato adicional: el patrón de una estructura gramatical, por ejemplo. */
 	extra: string | null;
+	/** Fila del gojūon, si es un kana (a, ka, sa…). Sirve para la cuadrícula. */
+	rowGroup: string | null;
 	/** Lecturas del kanji, si es un kanji. */
 	readings: KanjiReading[];
 	examples: LessonExample[];

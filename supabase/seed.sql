@@ -528,21 +528,33 @@ begin
 			published = excluded.published
 	returning id into v_course_id;
 
+	-- Las lecciones de kana se fusionaron en una por silabario: el gojūon se
+	-- estudia entero de una vez, en cuadrícula, con quince preguntas por lección.
+	-- Se retiran las antiguas para no dejar contenido duplicado; sus elementos,
+	-- ejercicios y progreso se van con ellas (borrado en cascada). Las tarjetas
+	-- ya creadas se conservan, porque apuntan al elemento, no a la lección.
+	delete from public.lessons
+		where course_id = v_course_id
+			and slug in (
+				'hiragana-1',
+				'hiragana-2',
+				'hiragana-3',
+				'katakana-1',
+				'katakana-2',
+				'katakana-3'
+			);
+
 	-- Lecciones.
 	for r in
 		select *
 			from (
 				values
-					('hiragana-1', 'Hiragana I: vocales y filas ka, sa', 1),
-					('hiragana-2', 'Hiragana II: filas ta, na, ha', 2),
-					('hiragana-3', 'Hiragana III: filas ma, ya, ra, wa, n', 3),
-					('katakana-1', 'Katakana I: vocales y filas ka, sa', 4),
-					('katakana-2', 'Katakana II: filas ta, na, ha', 5),
-					('katakana-3', 'Katakana III: filas ma, ya, ra, wa, n', 6),
-					('primeras-palabras', 'Primeras palabras', 7),
-					('comer-y-beber', 'Comer y beber', 8),
-					('la-escuela', 'La escuela', 9),
-					('la-frase-japonesa', 'La frase japonesa', 10)
+					('hiragana', 'Hiragana: el silabario completo', 1),
+					('katakana', 'Katakana: el silabario completo', 2),
+					('primeras-palabras', 'Primeras palabras', 3),
+					('comer-y-beber', 'Comer y beber', 4),
+					('la-escuela', 'La escuela', 5),
+					('la-frase-japonesa', 'La frase japonesa', 6)
 			) as t(slug, title, sort_order)
 	loop
 		insert into public.lessons (course_id, slug, title, sort_order, published)
@@ -553,41 +565,20 @@ begin
 				published = excluded.published;
 	end loop;
 
-	-- Elementos de las lecciones de kana: se toman del silabario por fila.
+	-- Elementos de las lecciones de kana: el silabario entero, en orden.
 	for r in
 		select *
 			from (
 				values
-					('hiragana-1', 'hiragana', 'a'),
-					('hiragana-1', 'hiragana', 'ka'),
-					('hiragana-1', 'hiragana', 'sa'),
-					('hiragana-2', 'hiragana', 'ta'),
-					('hiragana-2', 'hiragana', 'na'),
-					('hiragana-2', 'hiragana', 'ha'),
-					('hiragana-3', 'hiragana', 'ma'),
-					('hiragana-3', 'hiragana', 'ya'),
-					('hiragana-3', 'hiragana', 'ra'),
-					('hiragana-3', 'hiragana', 'wa'),
-					('hiragana-3', 'hiragana', 'n'),
-					('katakana-1', 'katakana', 'a'),
-					('katakana-1', 'katakana', 'ka'),
-					('katakana-1', 'katakana', 'sa'),
-					('katakana-2', 'katakana', 'ta'),
-					('katakana-2', 'katakana', 'na'),
-					('katakana-2', 'katakana', 'ha'),
-					('katakana-3', 'katakana', 'ma'),
-					('katakana-3', 'katakana', 'ya'),
-					('katakana-3', 'katakana', 'ra'),
-					('katakana-3', 'katakana', 'wa'),
-					('katakana-3', 'katakana', 'n')
-			) as t(lesson_slug, script, row_group)
+					('hiragana', 'hiragana'),
+					('katakana', 'katakana')
+			) as t(lesson_slug, script)
 	loop
 		insert into public.lesson_items (lesson_id, learning_item_id, presentation_type, sort_order)
 		select l.id, k.learning_item_id, 'vocabulary', k.sort_order
 			from public.lessons l
 				join public.kana k
 					on k.script = r.script
-						and k.row_group = r.row_group
 			where l.course_id = v_course_id
 				and l.slug = r.lesson_slug
 		on conflict (lesson_id, learning_item_id) do update
@@ -687,24 +678,32 @@ declare
 	v_lesson_id uuid;
 	v_item_id uuid;
 	v_exercise_id uuid;
+	r_script record;
+	i integer;
+	j integer;
+	v_script text;
+	v_target_char text;
+	v_target_romaji text;
+	v_target_row text;
+	v_distractor_chars text[];
+	v_distractor_romajis text[];
+	v_options text[];
+	v_correct text;
+	v_prompt text;
+	v_option text;
+	v_correct_position integer;
+	v_option_index integer;
 begin
 	select id
 		into v_course_id
 		from public.courses
 		where slug = 'japones-desde-cero';
 
-	-- Enunciados.
+	-- Enunciados de los ejercicios que no son de kana (esos se generan después).
 	for r in
 		select *
 			from (
 				values
-					('hiragana-1', 1, 'multiple_choice', '¿Qué romaji corresponde a き?', 'kana', 'き', 'hiragana', null::jsonb),
-					('hiragana-1', 2, 'multiple_choice', '¿Qué romaji corresponde a さ?', 'kana', 'さ', 'hiragana', null::jsonb),
-					('hiragana-1', 3, 'multiple_choice', '¿Qué hiragana corresponde al sonido «u»?', 'kana', 'う', 'hiragana', null::jsonb),
-					('hiragana-2', 1, 'multiple_choice', '¿Qué romaji corresponde a な?', 'kana', 'な', 'hiragana', null::jsonb),
-					('hiragana-2', 2, 'multiple_choice', '¿Qué romaji corresponde a は?', 'kana', 'は', 'hiragana', null::jsonb),
-					('katakana-1', 1, 'multiple_choice', '¿Qué romaji corresponde a カ?', 'kana', 'カ', 'katakana', null::jsonb),
-					('katakana-1', 2, 'multiple_choice', '¿Cuál es el katakana del sonido «shi»?', 'kana', 'シ', 'katakana', null::jsonb),
 					('primeras-palabras', 1, 'multiple_choice', '¿Qué significa 水?', 'vocabulary', '水', null, null::jsonb),
 					('primeras-palabras', 2, 'text_input', 'Escribe en español el significado de 本.', 'vocabulary', '本', null, '{"accept": ["libro", "el libro"]}'::jsonb),
 					('primeras-palabras', 3, 'text_input', 'Escribe en español el significado de 人.', 'vocabulary', '人', null, '{"accept": ["persona"]}'::jsonb),
@@ -768,39 +767,11 @@ begin
 				answer_config = excluded.answer_config;
 	end loop;
 
-	-- Opciones de los ejercicios de opción múltiple.
+	-- Opciones de los ejercicios de opción múltiple que no son de kana.
 	for r in
 		select *
 			from (
 				values
-					('hiragana-1', 1, 1, 'ki', true),
-					('hiragana-1', 1, 2, 'sa', false),
-					('hiragana-1', 1, 3, 'ta', false),
-					('hiragana-1', 1, 4, 'a', false),
-					('hiragana-1', 2, 1, 'sa', true),
-					('hiragana-1', 2, 2, 'ka', false),
-					('hiragana-1', 2, 3, 'na', false),
-					('hiragana-1', 2, 4, 'o', false),
-					('hiragana-1', 3, 1, 'う', true),
-					('hiragana-1', 3, 2, 'い', false),
-					('hiragana-1', 3, 3, 'あ', false),
-					('hiragana-1', 3, 4, 'え', false),
-					('hiragana-2', 1, 1, 'na', true),
-					('hiragana-2', 1, 2, 'ta', false),
-					('hiragana-2', 1, 3, 'ha', false),
-					('hiragana-2', 1, 4, 'ma', false),
-					('hiragana-2', 2, 1, 'ha', true),
-					('hiragana-2', 2, 2, 'ta', false),
-					('hiragana-2', 2, 3, 'na', false),
-					('hiragana-2', 2, 4, 'ma', false),
-					('katakana-1', 1, 1, 'ka', true),
-					('katakana-1', 1, 2, 'sa', false),
-					('katakana-1', 1, 3, 'ta', false),
-					('katakana-1', 1, 4, 'a', false),
-					('katakana-1', 2, 1, 'シ', true),
-					('katakana-1', 2, 2, 'ツ', false),
-					('katakana-1', 2, 3, 'ソ', false),
-					('katakana-1', 2, 4, 'ン', false),
 					('primeras-palabras', 1, 1, 'agua', true),
 					('primeras-palabras', 1, 2, 'fuego', false),
 					('primeras-palabras', 1, 3, 'libro', false),
@@ -845,5 +816,111 @@ begin
 				set option_text = excluded.option_text,
 					is_correct = excluded.is_correct;
 		end if;
+	end loop;
+
+	-- Ejercicios de kana: quince por silabario, generados del propio contenido.
+	-- Alternan «carácter → romaji» y «romaji → carácter», y los distractores se
+	-- toman primero de la misma fila del gojūon, que son los más parecidos y por
+	-- tanto los más útiles para practicar.
+	for r_script in
+		select unnest(array['hiragana', 'katakana']) as script
+	loop
+		v_script := r_script.script;
+
+		select id
+			into v_lesson_id
+			from public.lessons
+			where course_id = v_course_id
+				and slug = v_script;
+
+		for i in 1..15 loop
+			-- Se recorre el silabario de tres en tres para cubrir filas distintas.
+			select character, romaji, row_group, learning_item_id
+				into v_target_char, v_target_romaji, v_target_row, v_item_id
+				from public.kana
+				where script = v_script
+				order by sort_order
+				offset (((i - 1) * 3) % 46)
+				limit 1;
+
+			-- Tres distractores: primero de la misma fila, luego del resto.
+			select array_agg(d.character order by d.ord),
+					array_agg(d.romaji order by d.ord)
+				into v_distractor_chars, v_distractor_romajis
+				from (
+					select character,
+						romaji,
+						row_number() over (
+							order by (row_group = v_target_row) desc, sort_order
+						) as ord
+						from public.kana
+						where script = v_script
+							and character <> v_target_char
+				) d
+				where d.ord <= 3;
+
+			if i % 2 = 1 then
+				v_prompt := format('¿Qué romaji corresponde a %s?', v_target_char);
+				v_correct := v_target_romaji;
+				v_options := v_distractor_romajis;
+			else
+				v_prompt := format('¿Qué %s corresponde al sonido «%s»?', v_script, v_target_romaji);
+				v_correct := v_target_char;
+				v_options := v_distractor_chars;
+			end if;
+
+			insert into public.exercises (
+				lesson_id,
+				sort_order,
+				exercise_type,
+				prompt,
+				learning_item_id,
+				answer_config
+			)
+			values (
+				v_lesson_id,
+				i,
+				'multiple_choice',
+				v_prompt,
+				v_item_id,
+				null
+			)
+			on conflict (lesson_id, sort_order) do update
+				set exercise_type = excluded.exercise_type,
+					prompt = excluded.prompt,
+					learning_item_id = excluded.learning_item_id,
+					answer_config = excluded.answer_config
+			returning id into v_exercise_id;
+
+			-- La respuesta correcta va rotando de posición para que no esté
+			-- siempre en el mismo sitio.
+			v_correct_position := ((i - 1) % 4) + 1;
+			v_option_index := 0;
+
+			for j in 1..4 loop
+				if j = v_correct_position then
+					v_option := v_correct;
+				else
+					v_option_index := v_option_index + 1;
+					v_option := v_options[v_option_index];
+				end if;
+
+				insert into public.exercise_options (
+					exercise_id,
+					sort_order,
+					option_text,
+					is_correct
+				)
+				values (
+					v_exercise_id,
+					j,
+					v_option,
+					j = v_correct_position
+				)
+				on conflict (exercise_id, sort_order) do update
+					set option_text = excluded.option_text,
+						is_correct = excluded.is_correct;
+			end loop;
+		end loop;
 	end loop;
 end $$;
