@@ -24,20 +24,22 @@ Aplicar los archivos **en orden de nombre** (la marca de tiempo los ordena).
 | `20261017102000_create_kana_and_kanji_tables.sql`      | Añade el tipo `kana` a `learning_items` y crea `kana`, `kanji`, `kanji_readings` y `vocabulary_kanji`. Solo lectura desde el cliente.                                                                             |
 | `20261017103000_create_grammar_and_example_tables.sql` | Crea `grammar_points`, `example_sentences`, `vocabulary_examples` y `grammar_examples`. Solo lectura desde el cliente.                                                                                            |
 | `20261017104000_create_course_tables.sql`              | Cursos y progreso: `courses`, `lessons`, `lesson_items`, `lesson_progress` y las funciones `benkyo_start_lesson` y `benkyo_complete_lesson` (completa la lección y crea sus tarjetas).                            |
+| `20261018100000_create_exercise_tables.sql`            | Ejercicios: `exercises` y `exercise_options`, de solo lectura desde el cliente. La corrección se hace en el navegador (ADR-024).                                                                                  |
 
 ## Datos de ejemplo
 
 `seed.sql` inserta el contenido inicial del curso: los 92 kana (hiragana y
 katakana), 30 kanji con sus lecturas, 53 palabras N5 con sus relaciones con los
-kanji, 6 puntos de gramática con frases de ejemplo y un curso con 10 lecciones.
+kanji, 6 puntos de gramática con frases de ejemplo, 14 ejercicios (de opción
+múltiple y de escritura) y un curso con 10 lecciones.
 
 Es contenido de borrador: cada fila nace con `review_status = 'draft'` y pasa a
 `'reviewed'` cuando se revisa. El vocabulario queda marcado con
 `source = 'seed'` para poder localizarlo y reemplazarlo.
 
 Se ejecuta igual que una migración, **después** de
-`20261017104000_create_course_tables.sql`, y es idempotente: volver a ejecutarlo
-no duplica nada.
+`20261018100000_create_exercise_tables.sql`, y es idempotente: volver a
+ejecutarlo no duplica nada.
 
 ## Identidad compartida
 

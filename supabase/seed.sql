@@ -14,6 +14,7 @@
 --   - `20261017102000_create_kana_and_kanji_tables.sql`
 --   - `20261017103000_create_grammar_and_example_tables.sql`
 --   - `20261017104000_create_course_tables.sql`
+--   - `20261018100000_create_exercise_tables.sql`
 
 -- ===========================================================================
 -- 1. Kana (hiragana y katakana)
@@ -667,6 +668,182 @@ begin
 			on conflict (lesson_id, learning_item_id) do update
 				set presentation_type = excluded.presentation_type,
 					sort_order = excluded.sort_order;
+		end if;
+	end loop;
+end $$;
+
+-- ===========================================================================
+-- 6. Ejercicios
+-- ===========================================================================
+
+-- Preguntas cortas para practicar lo que enseña cada lección. Las de opción
+-- múltiple traen sus opciones; las de escritura, la lista de respuestas
+-- aceptadas en `answer_config`. El `item_kind`/`item_key` enlaza el ejercicio
+-- con el elemento de aprendizaje que practica, cuando lo hay.
+do $$
+declare
+	r record;
+	v_course_id uuid;
+	v_lesson_id uuid;
+	v_item_id uuid;
+	v_exercise_id uuid;
+begin
+	select id
+		into v_course_id
+		from public.courses
+		where slug = 'japones-desde-cero';
+
+	-- Enunciados.
+	for r in
+		select *
+			from (
+				values
+					('hiragana-1', 1, 'multiple_choice', '¿Qué romaji corresponde a き?', 'kana', 'き', 'hiragana', null::jsonb),
+					('hiragana-1', 2, 'multiple_choice', '¿Qué romaji corresponde a さ?', 'kana', 'さ', 'hiragana', null::jsonb),
+					('hiragana-1', 3, 'multiple_choice', '¿Qué hiragana corresponde al sonido «u»?', 'kana', 'う', 'hiragana', null::jsonb),
+					('hiragana-2', 1, 'multiple_choice', '¿Qué romaji corresponde a な?', 'kana', 'な', 'hiragana', null::jsonb),
+					('hiragana-2', 2, 'multiple_choice', '¿Qué romaji corresponde a は?', 'kana', 'は', 'hiragana', null::jsonb),
+					('katakana-1', 1, 'multiple_choice', '¿Qué romaji corresponde a カ?', 'kana', 'カ', 'katakana', null::jsonb),
+					('katakana-1', 2, 'multiple_choice', '¿Cuál es el katakana del sonido «shi»?', 'kana', 'シ', 'katakana', null::jsonb),
+					('primeras-palabras', 1, 'multiple_choice', '¿Qué significa 水?', 'vocabulary', '水', null, null::jsonb),
+					('primeras-palabras', 2, 'text_input', 'Escribe en español el significado de 本.', 'vocabulary', '本', null, '{"accept": ["libro", "el libro"]}'::jsonb),
+					('primeras-palabras', 3, 'text_input', 'Escribe en español el significado de 人.', 'vocabulary', '人', null, '{"accept": ["persona"]}'::jsonb),
+					('comer-y-beber', 1, 'multiple_choice', '¿Qué significa 食べる?', 'vocabulary', '食べる', null, null::jsonb),
+					('comer-y-beber', 2, 'text_input', 'Escribe en español el significado de 飲む.', 'vocabulary', '飲む', null, '{"accept": ["beber", "tomar"]}'::jsonb),
+					('la-escuela', 1, 'multiple_choice', '¿Qué significa 学校?', 'vocabulary', '学校', null, null::jsonb),
+					('la-frase-japonesa', 1, 'multiple_choice', '¿Qué partícula marca el objeto directo?', 'grammar', 'を: marcar el objeto directo', null, null::jsonb)
+			) as t(lesson_slug, sort_order, exercise_type, prompt, item_kind, item_key, item_script, answer_config)
+	loop
+		select id
+			into v_lesson_id
+			from public.lessons
+			where course_id = v_course_id
+				and slug = r.lesson_slug;
+
+		v_item_id := null;
+
+		if r.item_kind = 'vocabulary' then
+			select learning_item_id
+				into v_item_id
+				from public.vocabulary
+				where written_form = r.item_key;
+		elsif r.item_kind = 'kanji' then
+			select learning_item_id
+				into v_item_id
+				from public.kanji
+				where character = r.item_key;
+		elsif r.item_kind = 'grammar' then
+			select learning_item_id
+				into v_item_id
+				from public.grammar_points
+				where title = r.item_key;
+		elsif r.item_kind = 'kana' then
+			select learning_item_id
+				into v_item_id
+				from public.kana
+				where character = r.item_key
+					and script = r.item_script;
+		end if;
+
+		insert into public.exercises (
+			lesson_id,
+			sort_order,
+			exercise_type,
+			prompt,
+			learning_item_id,
+			answer_config
+		)
+		values (
+			v_lesson_id,
+			r.sort_order,
+			r.exercise_type,
+			r.prompt,
+			v_item_id,
+			r.answer_config
+		)
+		on conflict (lesson_id, sort_order) do update
+			set exercise_type = excluded.exercise_type,
+				prompt = excluded.prompt,
+				learning_item_id = excluded.learning_item_id,
+				answer_config = excluded.answer_config;
+	end loop;
+
+	-- Opciones de los ejercicios de opción múltiple.
+	for r in
+		select *
+			from (
+				values
+					('hiragana-1', 1, 1, 'ki', true),
+					('hiragana-1', 1, 2, 'sa', false),
+					('hiragana-1', 1, 3, 'ta', false),
+					('hiragana-1', 1, 4, 'a', false),
+					('hiragana-1', 2, 1, 'sa', true),
+					('hiragana-1', 2, 2, 'ka', false),
+					('hiragana-1', 2, 3, 'na', false),
+					('hiragana-1', 2, 4, 'o', false),
+					('hiragana-1', 3, 1, 'う', true),
+					('hiragana-1', 3, 2, 'い', false),
+					('hiragana-1', 3, 3, 'あ', false),
+					('hiragana-1', 3, 4, 'え', false),
+					('hiragana-2', 1, 1, 'na', true),
+					('hiragana-2', 1, 2, 'ta', false),
+					('hiragana-2', 1, 3, 'ha', false),
+					('hiragana-2', 1, 4, 'ma', false),
+					('hiragana-2', 2, 1, 'ha', true),
+					('hiragana-2', 2, 2, 'ta', false),
+					('hiragana-2', 2, 3, 'na', false),
+					('hiragana-2', 2, 4, 'ma', false),
+					('katakana-1', 1, 1, 'ka', true),
+					('katakana-1', 1, 2, 'sa', false),
+					('katakana-1', 1, 3, 'ta', false),
+					('katakana-1', 1, 4, 'a', false),
+					('katakana-1', 2, 1, 'シ', true),
+					('katakana-1', 2, 2, 'ツ', false),
+					('katakana-1', 2, 3, 'ソ', false),
+					('katakana-1', 2, 4, 'ン', false),
+					('primeras-palabras', 1, 1, 'agua', true),
+					('primeras-palabras', 1, 2, 'fuego', false),
+					('primeras-palabras', 1, 3, 'libro', false),
+					('primeras-palabras', 1, 4, 'persona', false),
+					('comer-y-beber', 1, 1, 'comer', true),
+					('comer-y-beber', 1, 2, 'beber', false),
+					('comer-y-beber', 1, 3, 'leer', false),
+					('comer-y-beber', 1, 4, 'escribir', false),
+					('la-escuela', 1, 1, 'escuela', true),
+					('la-escuela', 1, 2, 'casa', false),
+					('la-escuela', 1, 3, 'tienda', false),
+					('la-escuela', 1, 4, 'ciudad', false),
+					('la-frase-japonesa', 1, 1, 'を', true),
+					('la-frase-japonesa', 1, 2, 'は', false),
+					('la-frase-japonesa', 1, 3, 'が', false),
+					('la-frase-japonesa', 1, 4, 'に', false)
+			) as t(lesson_slug, exercise_order, option_order, option_text, is_correct)
+	loop
+		select e.id
+			into v_exercise_id
+			from public.exercises e
+				join public.lessons l
+					on l.id = e.lesson_id
+			where l.course_id = v_course_id
+				and l.slug = r.lesson_slug
+				and e.sort_order = r.exercise_order;
+
+		if v_exercise_id is not null then
+			insert into public.exercise_options (
+				exercise_id,
+				sort_order,
+				option_text,
+				is_correct
+			)
+			values (
+				v_exercise_id,
+				r.option_order,
+				r.option_text,
+				r.is_correct
+			)
+			on conflict (exercise_id, sort_order) do update
+				set option_text = excluded.option_text,
+					is_correct = excluded.is_correct;
 		end if;
 	end loop;
 end $$;
