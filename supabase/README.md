@@ -14,21 +14,30 @@ Aplicar los archivos **en orden de nombre** (la marca de tiempo los ordena).
 
 ## Historial
 
-| Archivo                                             | Contenido                                                                                                                                                                                                         |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `20261017090000_drop_legacy_learning_tables.sql`    | Elimina las tablas de un proyecto de aprendizaje anterior: `courses`, `lessons`, `lesson_content_blocks`, `lesson_tags`, `tags`.                                                                                  |
-| `20261017091000_create_user_profiles.sql`           | `benkyo_current_account_id()`, `benkyo_set_updated_at()`, la tabla `user_profiles` (clave `account_id`) y sus políticas RLS.                                                                                      |
-| `20261017092000_pokevisa_supabase_auth.sql`         | Pasa PokéVisa a Supabase Auth: elimina `accounts.password_hash`, la RPC `change_password`, y endurece `accounts` (sin escritura desde el cliente). Aplicar **después** de desplegar el nuevo cliente de PokéVisa. |
-| `20261017100000_create_learning_content_tables.sql` | Contenido lingüístico mínimo: `learning_items`, `vocabulary` y `vocabulary_readings`. Solo lectura desde el cliente.                                                                                              |
-| `20261017101000_create_review_tables.sql`           | Motor de repetición: `review_cards`, `review_logs` y las funciones `benkyo_record_review` (guarda estado e historial en una transacción, idempotente) y `benkyo_create_new_cards`.                                |
+| Archivo                                                | Contenido                                                                                                                                                                                                         |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `20261017090000_drop_legacy_learning_tables.sql`       | Elimina las tablas de un proyecto de aprendizaje anterior: `courses`, `lessons`, `lesson_content_blocks`, `lesson_tags`, `tags`.                                                                                  |
+| `20261017091000_create_user_profiles.sql`              | `benkyo_current_account_id()`, `benkyo_set_updated_at()`, la tabla `user_profiles` (clave `account_id`) y sus políticas RLS.                                                                                      |
+| `20261017092000_pokevisa_supabase_auth.sql`            | Pasa PokéVisa a Supabase Auth: elimina `accounts.password_hash`, la RPC `change_password`, y endurece `accounts` (sin escritura desde el cliente). Aplicar **después** de desplegar el nuevo cliente de PokéVisa. |
+| `20261017100000_create_learning_content_tables.sql`    | Contenido lingüístico mínimo: `learning_items`, `vocabulary` y `vocabulary_readings`. Solo lectura desde el cliente.                                                                                              |
+| `20261017101000_create_review_tables.sql`              | Motor de repetición: `review_cards`, `review_logs` y las funciones `benkyo_record_review` (guarda estado e historial en una transacción, idempotente) y `benkyo_create_new_cards`.                                |
+| `20261017102000_create_kana_and_kanji_tables.sql`      | Añade el tipo `kana` a `learning_items` y crea `kana`, `kanji`, `kanji_readings` y `vocabulary_kanji`. Solo lectura desde el cliente.                                                                             |
+| `20261017103000_create_grammar_and_example_tables.sql` | Crea `grammar_points`, `example_sentences`, `vocabulary_examples` y `grammar_examples`. Solo lectura desde el cliente.                                                                                            |
+| `20261017104000_create_course_tables.sql`              | Cursos y progreso: `courses`, `lessons`, `lesson_items`, `lesson_progress` y las funciones `benkyo_start_lesson` y `benkyo_complete_lesson` (completa la lección y crea sus tarjetas).                            |
 
 ## Datos de ejemplo
 
-`seed.sql` inserta una lista corta de vocabulario N5 para poder probar la sesión
-de estudio mientras no existe el contenido real (Fase 3). Se ejecuta igual que
-una migración, **después** de `20261017100000_create_learning_content_tables.sql`,
-y es idempotente: volver a ejecutarlo no duplica nada. Las filas quedan marcadas
-con `source = 'seed'` para poder localizarlas y reemplazarlas.
+`seed.sql` inserta el contenido inicial del curso: los 92 kana (hiragana y
+katakana), 30 kanji con sus lecturas, 53 palabras N5 con sus relaciones con los
+kanji, 6 puntos de gramática con frases de ejemplo y un curso con 10 lecciones.
+
+Es contenido de borrador: cada fila nace con `review_status = 'draft'` y pasa a
+`'reviewed'` cuando se revisa. El vocabulario queda marcado con
+`source = 'seed'` para poder localizarlo y reemplazarlo.
+
+Se ejecuta igual que una migración, **después** de
+`20261017104000_create_course_tables.sql`, y es idempotente: volver a ejecutarlo
+no duplica nada.
 
 ## Identidad compartida
 
