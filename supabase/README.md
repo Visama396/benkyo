@@ -25,6 +25,7 @@ Aplicar los archivos **en orden de nombre** (la marca de tiempo los ordena).
 | `20261017103000_create_grammar_and_example_tables.sql` | Crea `grammar_points`, `example_sentences`, `vocabulary_examples` y `grammar_examples`. Solo lectura desde el cliente.                                                                                            |
 | `20261017104000_create_course_tables.sql`              | Cursos y progreso: `courses`, `lessons`, `lesson_items`, `lesson_progress` y las funciones `benkyo_start_lesson` y `benkyo_complete_lesson` (completa la lección y crea sus tarjetas).                            |
 | `20261018100000_create_exercise_tables.sql`            | Ejercicios: `exercises` y `exercise_options`, de solo lectura desde el cliente. La corrección se hace en el navegador (ADR-024).                                                                                  |
+| `20261018101000_create_dictionary_card_function.sql`   | Diccionario: `benkyo_create_card`, que añade al estudio un elemento concreto de forma idempotente (`security invoker`).                                                                                           |
 
 ## Datos de ejemplo
 
