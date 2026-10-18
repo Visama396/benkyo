@@ -1,0 +1,14 @@
+---
+import ContentReviewList from '../../components/content-review/ContentReviewList.tsx';
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout title="Revisión de contenido · Benkyo">
+	<h1 class="text-2xl font-bold">Revisión de contenido</h1>
+	<p class="text-slate-600">
+		Consulta el contenido del curso agrupado por tipo y comprueba qué queda en
+		borrador. El cambio de estado se hace desde el SQL Editor de Supabase.
+	</p>
+
+	<ContentReviewList client:load />
+</Layout>
