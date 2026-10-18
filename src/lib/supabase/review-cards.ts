@@ -15,6 +15,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { CardState } from '../../domain/scheduling/fsrs';
 import { isLearningItemType } from '../../domain/learning/learning-items';
 import type {
+	AnswerPoolEntry,
 	CardContent,
 	ReviewHistoryEntry,
 	ReviewStore,
@@ -45,7 +46,7 @@ const CARD_SELECT = `
 			meaning_summary,
 			vocabulary_readings ( reading, is_primary )
 		),
-		kana ( character, romaji ),
+		kana ( character, romaji, row_group ),
 		kanji (
 			character,
 			meaning_summary,
@@ -85,6 +86,7 @@ interface RawVocabulary {
 interface RawKana {
 	character: string;
 	romaji?: string | null;
+	row_group?: string | null;
 }
 
 interface RawKanji {
@@ -171,6 +173,7 @@ function toCardContent(item: RawItem): CardContent | null {
 				prompt: vocabulary.written_form,
 				answer: vocabulary.meaning_summary ?? null,
 				reading: primary?.reading ?? null,
+				group: null,
 			};
 		}
 
@@ -185,6 +188,7 @@ function toCardContent(item: RawItem): CardContent | null {
 				prompt: kana.character,
 				answer: kana.romaji ?? null,
 				reading: null,
+				group: kana.row_group ?? null,
 			};
 		}
 
@@ -203,6 +207,7 @@ function toCardContent(item: RawItem): CardContent | null {
 				prompt: kanji.character,
 				answer: kanji.meaning_summary ?? null,
 				reading: primary?.reading ?? null,
+				group: null,
 			};
 		}
 
@@ -217,6 +222,7 @@ function toCardContent(item: RawItem): CardContent | null {
 				prompt: grammar.title,
 				answer: grammar.explanation ?? null,
 				reading: grammar.pattern ?? null,
+				group: null,
 			};
 		}
 	}
@@ -241,6 +247,45 @@ function toStudyCard(row: RawCardRow): StudyCard | null {
 		state: toCardState(row),
 		content,
 	};
+}
+
+/** Respuestas del catálogo, para los distractores del repaso con opciones. */
+const POOL_SELECT = `
+	item_type,
+	kana ( romaji, row_group ),
+	vocabulary ( meaning_summary ),
+	kanji ( meaning_summary )
+`;
+
+interface RawMeaning {
+	meaning_summary?: string | null;
+}
+
+interface RawPoolRow {
+	item_type: string;
+	kana?: RawKana | RawKana[] | null;
+	vocabulary?: RawMeaning | RawMeaning[] | null;
+	kanji?: RawMeaning | RawMeaning[] | null;
+}
+
+function toPoolEntry(row: RawPoolRow): AnswerPoolEntry | null {
+	if (!isLearningItemType(row.item_type) || row.item_type === 'grammar') {
+		return null;
+	}
+
+	if (row.item_type === 'kana') {
+		const kana = firstOf(row.kana ?? null);
+
+		return kana?.romaji
+			? { itemType: 'kana', answer: kana.romaji, group: kana.row_group ?? null }
+			: null;
+	}
+
+	const meaning = firstOf(row[row.item_type] ?? null)?.meaning_summary;
+
+	return meaning
+		? { itemType: row.item_type, answer: meaning, group: null }
+		: null;
 }
 
 function firstError(error: { message: string } | null): never | void {
@@ -271,6 +316,18 @@ export function createSupabaseReviewStore(
 			return ((data ?? []) as unknown as RawCardRow[])
 				.map(toStudyCard)
 				.filter((card): card is StudyCard => card !== null);
+		},
+
+		async getAnswerPool() {
+			const { data, error } = await supabase
+				.from('learning_items')
+				.select(POOL_SELECT);
+
+			firstError(error);
+
+			return ((data ?? []) as unknown as RawPoolRow[])
+				.map(toPoolEntry)
+				.filter((entry): entry is AnswerPoolEntry => entry !== null);
 		},
 
 		async createNewCards(limit) {

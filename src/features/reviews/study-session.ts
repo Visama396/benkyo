@@ -29,6 +29,24 @@ export interface CardContent {
 	answer: string | null;
 	/** Lectura o patrón, si procede. */
 	reading: string | null;
+	/**
+	 * Grupo del elemento, si lo tiene (la fila del gojūon, en los kana). Sirve
+	 * para elegir distractores parecidos en el repaso con opciones.
+	 */
+	group: string | null;
+}
+
+/**
+ * Una respuesta del catálogo, para armar las opciones del repaso.
+ *
+ * Es solo la respuesta (el significado o el romaji) y su grupo; con eso se
+ * pueden ofrecer tres alternativas creíbles sin traer el contenido entero.
+ */
+export interface AnswerPoolEntry {
+	itemType: LearningItemType;
+	answer: string;
+	/** Grupo del elemento, si lo tiene (la fila del gojūon, en los kana). */
+	group: string | null;
 }
 
 /** Una tarjeta lista para estudiar, con su estado y su contenido. */
@@ -66,6 +84,8 @@ export interface ReviewHistoryEntry {
  */
 export interface ReviewStore {
 	getDueCards(limit: number, now: Date): Promise<StudyCard[]>;
+	/** Respuestas de todo el catálogo, para los distractores del repaso. */
+	getAnswerPool(): Promise<AnswerPoolEntry[]>;
 	createNewCards(limit: number): Promise<number>;
 	recordReview(submission: ReviewSubmission): Promise<CardState>;
 	suspendCard(cardId: string): Promise<void>;

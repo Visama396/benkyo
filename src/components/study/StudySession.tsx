@@ -9,11 +9,13 @@ import {
 	previewSchedule,
 	type Grade,
 } from '../../domain/scheduling/fsrs';
+import { buildCardQuiz } from '../../features/reviews/card-quiz';
 import {
 	loadStudyQueue,
 	newIdempotencyKey,
 	prepareReview,
 	submitReview,
+	type AnswerPoolEntry,
 	type ReviewSubmission,
 	type StudyCard,
 } from '../../features/reviews/study-session';
@@ -72,6 +74,9 @@ export default function StudySession() {
 	const [pending, setPending] = useState<ReviewSubmission | null>(null);
 	const [stats, setStats] = useState<Stats>(EMPTY_STATS);
 	const [nextDueAt, setNextDueAt] = useState<Date | null>(null);
+	const [pool, setPool] = useState<AnswerPoolEntry[]>([]);
+	/** Opción elegida en el repaso con opciones; `null` si aún no se ha respondido. */
+	const [chosen, setChosen] = useState<string | null>(null);
 
 	useEffect(() => {
 		let active = true;
@@ -83,6 +88,8 @@ export default function StudySession() {
 			setRevealed(false);
 			setSaveError(null);
 			setPending(null);
+			setChosen(null);
+			setPool([]);
 
 			const {
 				data: { session },
@@ -98,14 +105,23 @@ export default function StudySession() {
 			}
 
 			try {
-				const cards = await loadStudyQueue(getReviewStore(), {
-					limit: SESSION_LIMIT,
-					now: new Date(),
-				});
+				const [cards, answers] = await Promise.all([
+					loadStudyQueue(getReviewStore(), {
+						limit: SESSION_LIMIT,
+						now: new Date(),
+					}),
+					// El catálogo solo sirve para los distractores: si falla, la
+					// sesión sigue con la tarjeta y la autoevaluación de siempre.
+					getReviewStore()
+						.getAnswerPool()
+						.catch(() => []),
+				]);
 
 				if (!active) {
 					return;
 				}
+
+				setPool(answers);
 
 				if (cards.length === 0) {
 					setNextDueAt(await getReviewStore().getNextDueAt());
@@ -137,8 +153,15 @@ export default function StudySession() {
 		[current],
 	);
 
+	// Pregunta de cuatro opciones, cuando la tarjeta y el catálogo lo permiten.
+	const quiz = useMemo(
+		() => (current ? buildCardQuiz(current, pool) : null),
+		[current, pool],
+	);
+
 	function finishOrAdvance() {
 		setRevealed(false);
+		setChosen(null);
 		setSaving(false);
 		setPending(null);
 		setSaveError(null);
@@ -150,13 +173,20 @@ export default function StudySession() {
 		}
 	}
 
-	function registerSuccess(grade: Grade) {
+	function registerSuccess(grade: Grade, advance: boolean) {
 		setStats((previous) => ({
 			...previous,
 			reviewed: previous.reviewed + 1,
 			[GRADE_STAT_KEY[grade]]: previous[GRADE_STAT_KEY[grade]] + 1,
 		}));
-		finishOrAdvance();
+
+		// Con opciones se muestra el resultado antes de pasar de tarjeta; sin
+		// ellas, calificar ya avanza, como antes.
+		if (advance) {
+			finishOrAdvance();
+		} else {
+			setSaving(false);
+		}
 	}
 
 	async function handleGrade(grade: Grade) {
@@ -171,6 +201,16 @@ export default function StudySession() {
 
 		setPending(submission);
 		await send(submission);
+	}
+
+	/** Responder la pregunta de opciones: acierto suma «Bien» y fallo «Otra vez». */
+	async function handleChoose(option: string) {
+		if (!current || !quiz || chosen !== null || saving) {
+			return;
+		}
+
+		setChosen(option);
+		await handleGrade(option === quiz.correct ? Rating.Good : Rating.Again);
 	}
 
 	async function handleRetry() {
@@ -189,7 +229,7 @@ export default function StudySession() {
 		const result = await submitReview(getReviewStore(), submission);
 
 		if (result.ok) {
-			registerSuccess(submission.rating);
+			registerSuccess(submission.rating, quiz === null);
 			return;
 		}
 
@@ -216,6 +256,7 @@ export default function StudySession() {
 		const remaining = queue.filter((card) => card.id !== current.id);
 		setQueue(remaining);
 		setRevealed(false);
+		setChosen(null);
 		setSaving(false);
 		setPending(null);
 
@@ -230,6 +271,31 @@ export default function StudySession() {
 		}
 
 		function onKeyDown(event: KeyboardEvent) {
+			// Con opciones: los números responden y, tras responder, se pasa.
+			if (quiz) {
+				if (chosen === null) {
+					const position = Number(event.key);
+
+					if (
+						Number.isInteger(position) &&
+						position >= 1 &&
+						position <= quiz.options.length
+					) {
+						event.preventDefault();
+						void handleChoose(quiz.options[position - 1]);
+					}
+
+					return;
+				}
+
+				if (event.key === ' ' || event.key === 'Enter') {
+					event.preventDefault();
+					finishOrAdvance();
+				}
+
+				return;
+			}
+
 			if (!revealed) {
 				if (event.key === ' ' || event.key === 'Enter') {
 					event.preventDefault();
@@ -248,7 +314,7 @@ export default function StudySession() {
 
 		window.addEventListener('keydown', onKeyDown);
 		return () => window.removeEventListener('keydown', onKeyDown);
-	}, [phase, revealed, saving, current]);
+	}, [phase, revealed, saving, current, quiz, chosen]);
 
 	if (phase === 'loading') {
 		return <p className="text-slate-600">Cargando la sesión…</p>;
@@ -348,7 +414,28 @@ export default function StudySession() {
 				</p>
 				<p className="text-3xl font-bold">{current.content.prompt}</p>
 
-				{revealed ? (
+				{quiz ? (
+					chosen !== null && (
+						<div className="flex flex-col gap-1">
+							{current.content.reading && (
+								<p className="text-xl text-slate-700">
+									{current.content.reading}
+								</p>
+							)}
+							<p className="text-lg text-slate-900">{quiz.correct}</p>
+							<p
+								className={[
+									'text-sm font-medium',
+									chosen === quiz.correct ? 'text-green-700' : 'text-red-600',
+								].join(' ')}
+							>
+								{chosen === quiz.correct
+									? '¡Correcto!'
+									: 'No era esa. La repasarás antes.'}
+							</p>
+						</div>
+					)
+				) : revealed ? (
 					<div className="flex flex-col gap-1">
 						{current.content.reading && (
 							<p className="text-xl text-slate-700">
@@ -387,32 +474,76 @@ export default function StudySession() {
 				</div>
 			)}
 
-			{revealed && (
-				<div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-					{SUPPORTED_GRADES.map((grade) => (
-						<button
-							key={grade}
-							type="button"
-							onClick={() => handleGrade(grade)}
-							disabled={saving}
-							className={[
-								'flex flex-col items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-white transition-colors disabled:opacity-50',
-								GRADE_BUTTON_CLASS[grade],
-							].join(' ')}
-						>
-							<span>{GRADE_LABELS[grade]}</span>
-							{preview && (
-								<span className="text-xs font-normal opacity-90">
-									{formatInterval(new Date(), preview[grade].due)}
-								</span>
-							)}
-						</button>
-					))}
+			{quiz ? (
+				<div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+					{quiz.options.map((option, position) => {
+						const answered = chosen !== null;
+						const isCorrect = option === quiz.correct;
+						const isChosen = option === chosen;
+
+						return (
+							<button
+								key={option}
+								type="button"
+								onClick={() => handleChoose(option)}
+								disabled={answered || saving}
+								className={[
+									'flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm font-medium transition-colors',
+									answered && isCorrect
+										? 'border-green-600 bg-green-50 text-green-900'
+										: answered && isChosen
+											? 'border-red-400 bg-red-50 text-red-900'
+											: 'border-slate-300 hover:bg-slate-100',
+									answered && !isCorrect && !isChosen ? 'opacity-50' : '',
+								].join(' ')}
+							>
+								<span className="text-xs text-slate-400">{position + 1}</span>
+								<span>{option}</span>
+							</button>
+						);
+					})}
 				</div>
+			) : (
+				revealed && (
+					<div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+						{SUPPORTED_GRADES.map((grade) => (
+							<button
+								key={grade}
+								type="button"
+								onClick={() => handleGrade(grade)}
+								disabled={saving}
+								className={[
+									'flex flex-col items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-white transition-colors disabled:opacity-50',
+									GRADE_BUTTON_CLASS[grade],
+								].join(' ')}
+							>
+								<span>{GRADE_LABELS[grade]}</span>
+								{preview && (
+									<span className="text-xs font-normal opacity-90">
+										{formatInterval(new Date(), preview[grade].due)}
+									</span>
+								)}
+							</button>
+						))}
+					</div>
+				)
+			)}
+
+			{quiz && chosen !== null && (
+				<button
+					type="button"
+					onClick={finishOrAdvance}
+					disabled={saving || saveError !== null}
+					className="self-start rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50"
+				>
+					{index + 1 >= queue.length ? 'Ver el resumen' : 'Siguiente tarjeta'}
+				</button>
 			)}
 
 			<p className="text-xs text-slate-500">
-				Atajos: espacio para mostrar la respuesta, 1-4 para calificar.
+				{quiz
+					? 'Atajos: 1-4 para responder, espacio para pasar de tarjeta.'
+					: 'Atajos: espacio para mostrar la respuesta, 1-4 para calificar.'}
 			</p>
 		</div>
 	);

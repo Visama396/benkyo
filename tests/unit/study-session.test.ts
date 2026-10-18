@@ -7,6 +7,7 @@ import {
 	newIdempotencyKey,
 	prepareReview,
 	submitReview,
+	type AnswerPoolEntry,
 	type ReviewHistoryEntry,
 	type ReviewStore,
 	type ReviewSubmission,
@@ -26,6 +27,7 @@ function makeCard(id: string, due: Date = NOW): StudyCard {
 			prompt: id,
 			answer: `significado de ${id}`,
 			reading: null,
+			group: null,
 		},
 	};
 }
@@ -47,6 +49,14 @@ class MemoryReviewStore implements ReviewStore {
 		return this.cards
 			.filter((card) => card.state.due.getTime() <= now.getTime())
 			.slice(0, limit);
+	}
+
+	async getAnswerPool(): Promise<AnswerPoolEntry[]> {
+		return this.pool.map((card) => ({
+			itemType: card.content.itemType,
+			answer: card.content.answer ?? '',
+			group: card.content.group,
+		}));
 	}
 
 	async createNewCards(limit: number): Promise<number> {
