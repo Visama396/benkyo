@@ -10,6 +10,8 @@ import {
 	type Grade,
 } from '../../domain/scheduling/fsrs';
 import { buildCardQuiz } from '../../features/reviews/card-quiz';
+import { speechText } from '../../lib/speech';
+import SpeakButton from '../audio/SpeakButton.tsx';
 import {
 	loadStudyQueue,
 	newIdempotencyKey,
@@ -412,7 +414,18 @@ export default function StudySession() {
 				<p className="text-sm text-slate-500">
 					{LEARNING_ITEM_LABELS[current.content.itemType]}
 				</p>
-				<p className="text-3xl font-bold">{current.content.prompt}</p>
+				<div className="flex items-center justify-center gap-2">
+					<p className="text-3xl font-bold">{current.content.prompt}</p>
+					{(quiz ? chosen !== null : revealed) && (
+						<SpeakButton
+							text={speechText(
+								current.content.itemType,
+								current.content.prompt,
+								current.content.reading,
+							)}
+						/>
+					)}
+				</div>
 
 				{quiz ? (
 					chosen !== null && (

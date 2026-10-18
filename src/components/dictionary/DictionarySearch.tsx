@@ -13,6 +13,8 @@ import {
 } from '../../features/search/dictionary';
 import { getSupabaseBrowserClient } from '../../lib/supabase/client';
 import { getDictionaryStore } from '../../lib/supabase/dictionary';
+import { speechText } from '../../lib/speech';
+import SpeakButton from '../audio/SpeakButton.tsx';
 
 type Phase = 'loading' | 'signed-out' | 'error' | 'ready';
 
@@ -158,6 +160,9 @@ function DetailPanel({
 								</span>
 							)}
 							<TypeBadge itemType={detail.itemType} />
+							<SpeakButton
+								text={speechText(detail.itemType, detail.label, detail.reading)}
+							/>
 						</div>
 
 						{detail.meaning && (
