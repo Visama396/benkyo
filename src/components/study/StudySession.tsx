@@ -488,7 +488,7 @@ export default function StudySession() {
 			)}
 
 			{quiz ? (
-				<div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+				<div className="grid grid-cols-2 gap-2">
 					{quiz.options.map((option, position) => {
 						const answered = chosen !== null;
 						const isCorrect = option === quiz.correct;
@@ -511,7 +511,7 @@ export default function StudySession() {
 								].join(' ')}
 							>
 								<span className="text-xs text-slate-400">{position + 1}</span>
-								<span>{option}</span>
+								<span className="min-w-0 break-words">{option}</span>
 							</button>
 						);
 					})}
