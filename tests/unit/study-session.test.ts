@@ -23,8 +23,8 @@ function makeCard(id: string, due: Date = NOW): StudyCard {
 		state: { ...newCardState(due), due },
 		content: {
 			itemType: 'vocabulary',
-			writtenForm: id,
-			meaning: `significado de ${id}`,
+			prompt: id,
+			answer: `significado de ${id}`,
 			reading: null,
 		},
 	};
@@ -83,6 +83,18 @@ class MemoryReviewStore implements ReviewStore {
 			.sort((a, b) => a - b)[0];
 
 		return next === undefined ? null : new Date(next);
+	}
+
+	async countDueCards(now: Date): Promise<number> {
+		return this.cards.filter(
+			(card) => card.state.due.getTime() <= now.getTime(),
+		).length;
+	}
+
+	async countReviewsSince(since: Date): Promise<number> {
+		return this.logs.filter(
+			(log) => log.reviewedAt.getTime() >= since.getTime(),
+		).length;
 	}
 }
 

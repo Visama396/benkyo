@@ -5,9 +5,22 @@
  * es un valor controlado, y las tablas de detalle (`vocabulary`, `kanji`, `grammar_points`)
  * hacen referencia a `learning_items`.
  */
-export const LEARNING_ITEM_TYPES = ['vocabulary', 'kanji', 'grammar'] as const;
+export const LEARNING_ITEM_TYPES = [
+	'kana',
+	'vocabulary',
+	'kanji',
+	'grammar',
+] as const;
 
 export type LearningItemType = (typeof LEARNING_ITEM_TYPES)[number];
+
+/** Nombre visible de cada tipo, para la interfaz (en español). */
+export const LEARNING_ITEM_LABELS: Record<LearningItemType, string> = {
+	kana: 'kana',
+	vocabulary: 'palabra',
+	kanji: 'kanji',
+	grammar: 'gramática',
+};
 
 /**
  * Comprueba si un valor desconocido es un tipo de elemento de aprendizaje válido.

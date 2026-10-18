@@ -1,0 +1,17 @@
+---
+// El contenido vive en Supabase, no en el repositorio, así que la lección se
+// resuelve bajo demanda y no en el momento de la compilación.
+export const prerender = false;
+
+import LessonView from '../../../components/courses/LessonView.tsx';
+import Layout from '../../../layouts/Layout.astro';
+
+const courseSlug = Astro.params.course ?? '';
+const lessonSlug = Astro.params.lesson ?? '';
+---
+
+<Layout title="Lección · Benkyo">
+	<h1 class="sr-only">Lección</h1>
+
+	<LessonView client:load courseSlug={courseSlug} lessonSlug={lessonSlug} />
+</Layout>

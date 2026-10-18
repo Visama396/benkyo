@@ -13,11 +13,21 @@ import {
 } from '../../domain/scheduling/fsrs';
 import type { LearningItemType } from '../../domain/learning/learning-items';
 
-/** Lo que se muestra en una tarjeta: el contenido lingüístico asociado. */
+/**
+ * Lo que se muestra en una tarjeta: el contenido lingüístico asociado.
+ *
+ * Los campos son genéricos para que sirvan a cualquier tipo de elemento:
+ * en una palabra, `prompt` es la escritura y `answer` el significado; en un
+ * kana, `prompt` es el carácter y `answer` su lectura en romaji; en una
+ * estructura gramatical, `prompt` es el título y `answer` la explicación.
+ */
 export interface CardContent {
 	itemType: LearningItemType;
-	writtenForm: string | null;
-	meaning: string | null;
+	/** Lo que se plantea como pregunta. */
+	prompt: string | null;
+	/** La respuesta que se revela. */
+	answer: string | null;
+	/** Lectura o patrón, si procede. */
 	reading: string | null;
 }
 
@@ -62,6 +72,10 @@ export interface ReviewStore {
 	getRecentReviews(limit: number): Promise<ReviewHistoryEntry[]>;
 	/** Fecha del próximo repaso, o `null` si no queda ninguna tarjeta activa. */
 	getNextDueAt(): Promise<Date | null>;
+	/** Cuántas tarjetas activas están vencidas en este momento. */
+	countDueCards(now: Date): Promise<number>;
+	/** Cuántos repasos se han registrado desde una fecha. */
+	countReviewsSince(since: Date): Promise<number>;
 }
 
 export interface StudyQueueOptions {

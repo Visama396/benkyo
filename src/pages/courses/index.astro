@@ -1,11 +1,15 @@
 ---
+import CourseCatalog from '../../components/courses/CourseCatalog.tsx';
 import Layout from '../../layouts/Layout.astro';
 ---
 
 <Layout title="Cursos · Benkyo">
 	<h1 class="text-2xl font-bold">Cursos</h1>
 	<p class="text-slate-600">
-		Unidades ordenadas con explicaciones breves, ejemplos con furigana,
-		ejercicios progresivos y registro de finalización.
+		Unidades ordenadas con explicaciones breves, ejemplos con furigana y
+		registro de finalización. Al terminar una lección se añaden sus tarjetas
+		para repasarlas.
 	</p>
+
+	<CourseCatalog client:load />
 </Layout>

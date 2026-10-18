@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import { LEARNING_ITEM_LABELS } from '../../domain/learning/learning-items';
 import {
 	GRADE_LABELS,
 	SUPPORTED_GRADES,
@@ -342,8 +343,10 @@ export default function StudySession() {
 			</div>
 
 			<div className="flex min-h-44 flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 p-6 text-center">
-				<p className="text-sm text-slate-500">{current.content.itemType}</p>
-				<p className="text-3xl font-bold">{current.content.writtenForm}</p>
+				<p className="text-sm text-slate-500">
+					{LEARNING_ITEM_LABELS[current.content.itemType]}
+				</p>
+				<p className="text-3xl font-bold">{current.content.prompt}</p>
 
 				{revealed ? (
 					<div className="flex flex-col gap-1">
@@ -353,7 +356,7 @@ export default function StudySession() {
 							</p>
 						)}
 						<p className="text-lg text-slate-900">
-							{current.content.meaning ?? 'Sin significado'}
+							{current.content.answer ?? 'Sin respuesta'}
 						</p>
 					</div>
 				) : (
