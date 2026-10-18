@@ -50,6 +50,18 @@ Se ejecuta igual que una migración, **después** de
 `20261018100000_create_exercise_tables.sql`, y es idempotente: volver a
 ejecutarlo no duplica nada.
 
+## Contenido revisado
+
+`reviewed.sql` marca como revisado el contenido del seed. Cada fila nace en
+`draft` y el paso a `reviewed` lo da una persona después de revisarla (ADR-029),
+así que el seed no lo hace por su cuenta. Se ejecuta una vez, **después** del
+seed, y es idempotente: solo toca lo que siga en `draft`.
+
+Se aplicó el 18/10/2026: las 188 filas (53 palabras, 92 kana, 30 kanji, 6 puntos
+de gramática y 7 frases de ejemplo) quedaron en `reviewed` y la pantalla `/review`
+no señala ninguna pendiente. El contenido que se añada más adelante nace en
+`draft`, así que hay que volver a ejecutarlo cuando se revise.
+
 ## Identidad compartida
 
 La identidad vive en la tabla compartida `accounts`, que **ya existe** y no se crea aquí:
