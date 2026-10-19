@@ -11,6 +11,7 @@ import {
 	searchCatalog,
 	truncate,
 } from '../../features/search/dictionary';
+import { japaneseLang } from '../../lib/japanese';
 import { getSupabaseBrowserClient } from '../../lib/supabase/client';
 import { getDictionaryStore } from '../../lib/supabase/dictionary';
 import { speechText } from '../../lib/speech';
@@ -23,10 +24,10 @@ const MEANING_MAX = 80;
 
 /** Color del distintivo de cada tipo de contenido. */
 const TYPE_STYLES: Record<LearningItemType, string> = {
-	vocabulary: 'bg-slate-900 text-white',
-	kanji: 'bg-red-600 text-white',
-	grammar: 'bg-emerald-600 text-white',
-	kana: 'bg-amber-500 text-white',
+	vocabulary: 'bg-slate-200 text-slate-900',
+	kanji: 'bg-red-100 text-red-900',
+	grammar: 'bg-emerald-100 text-emerald-900',
+	kana: 'bg-amber-100 text-amber-900',
 };
 
 function TypeBadge({ itemType }: { itemType: LearningItemType }) {
@@ -46,15 +47,22 @@ function Examples({ examples }: { examples: DictionaryDetail['examples'] }) {
 
 	return (
 		<div className="flex flex-col gap-1.5">
-			<h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+			<h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
 				Ejemplos
-			</h4>
+			</h3>
 			<ul className="flex flex-col gap-2">
 				{examples.map((example) => (
 					<li key={example.japanese} className="text-sm">
-						<p className="text-slate-900">{example.japanese}</p>
+						<p lang={japaneseLang(example.japanese)} className="text-slate-900">
+							{example.japanese}
+						</p>
 						{example.reading && (
-							<p className="text-xs text-slate-500">{example.reading}</p>
+							<p
+								lang={japaneseLang(example.reading)}
+								className="text-xs text-slate-500"
+							>
+								{example.reading}
+							</p>
 						)}
 						<p className="text-slate-600">{example.translation}</p>
 					</li>
@@ -79,20 +87,25 @@ function Relations({
 
 	return (
 		<div className="flex flex-col gap-1.5">
-			<h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+			<h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
 				{title}
-			</h4>
+			</h3>
 			<ul className="flex flex-wrap gap-2">
 				{detail.relations.map((relation) => (
 					<li key={relation.learningItemId}>
 						<button
 							type="button"
 							onClick={() => onSelect(relation.learningItemId)}
-							className="rounded-lg border border-slate-200 px-3 py-1 text-sm hover:border-slate-900"
+							className="rounded-lg border border-slate-200 px-3 py-2 text-sm hover:border-slate-900"
 						>
-							<span className="font-medium">{relation.label}</span>
+							<span lang={japaneseLang(relation.label)} className="font-medium">
+								{relation.label}
+							</span>
 							{relation.reading && (
-								<span className="ml-1.5 text-xs text-slate-500">
+								<span
+									lang={japaneseLang(relation.reading)}
+									className="ml-1.5 text-xs text-slate-500"
+								>
 									{relation.reading}
 								</span>
 							)}
@@ -128,13 +141,13 @@ function DetailPanel({
 	return (
 		<section className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
 			<div className="flex items-center justify-between gap-3">
-				<span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+				<h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
 					Detalle
-				</span>
+				</h2>
 				<button
 					type="button"
 					onClick={onClose}
-					className="text-sm text-slate-500 hover:text-slate-900"
+					className="rounded-md px-3 py-2 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900"
 					aria-label="Cerrar el detalle"
 				>
 					Cerrar
@@ -150,12 +163,18 @@ function DetailPanel({
 			) : (
 				<>
 					<div className="flex flex-col gap-2">
-						<div className="flex items-baseline gap-3">
-							<span className="text-3xl font-bold text-slate-900">
+						<div className="flex flex-wrap items-baseline gap-3">
+							<span
+								lang={japaneseLang(detail.label)}
+								className="break-words text-3xl font-bold text-slate-900"
+							>
 								{detail.label}
 							</span>
 							{detail.reading && (
-								<span className="text-base text-slate-600">
+								<span
+									lang={japaneseLang(detail.reading)}
+									className="text-base text-slate-600"
+								>
 									{detail.reading}
 								</span>
 							)}
@@ -208,13 +227,13 @@ function DetailPanel({
 								{detail.onReadings.length > 0 && (
 									<div className="flex gap-2">
 										<dt className="text-slate-500">On:</dt>
-										<dd>{detail.onReadings.join('、')}</dd>
+										<dd lang="ja">{detail.onReadings.join('、')}</dd>
 									</div>
 								)}
 								{detail.kunReadings.length > 0 && (
 									<div className="flex gap-2">
 										<dt className="text-slate-500">Kun:</dt>
-										<dd>{detail.kunReadings.join('、')}</dd>
+										<dd lang="ja">{detail.kunReadings.join('、')}</dd>
 									</div>
 								)}
 							</dl>
@@ -222,7 +241,7 @@ function DetailPanel({
 
 						{detail.itemType === 'vocabulary' && detail.readings.length > 1 && (
 							<p className="text-sm text-slate-600">
-								Lecturas: {detail.readings.join('、')}
+								Lecturas: <span lang="ja">{detail.readings.join('、')}</span>
 							</p>
 						)}
 
@@ -237,7 +256,7 @@ function DetailPanel({
 					<div className="flex flex-col gap-2 border-t border-slate-200 pt-3">
 						{detail.inStudy ? (
 							<div className="flex flex-wrap items-center gap-3">
-								<span className="text-sm text-green-700">
+								<span role="status" className="text-sm text-green-700">
 									Ya está en tu estudio.
 								</span>
 								<a href="/study" className="text-sm font-medium underline">
@@ -282,9 +301,9 @@ function ResultList({
 		<div className="flex flex-col gap-5">
 			{groups.map((group) => (
 				<div key={group.itemType} className="flex flex-col gap-2">
-					<h3 className="text-sm font-semibold text-slate-500">
+					<h2 className="text-sm font-semibold text-slate-500">
 						{group.label}
-					</h3>
+					</h2>
 					<ul className="flex flex-col gap-1">
 						{group.matches.map((match) => {
 							const active = match.entry.learningItemId === selectedId;
@@ -300,12 +319,18 @@ function ResultList({
 												: 'border-slate-200 hover:border-slate-400'
 										}`}
 									>
-										<span className="flex items-baseline gap-2">
-											<span className="text-lg font-semibold text-slate-900">
+										<span className="flex min-w-0 flex-wrap items-baseline gap-2">
+											<span
+												lang={japaneseLang(match.entry.label)}
+												className="break-words text-lg font-semibold text-slate-900"
+											>
 												{match.entry.label}
 											</span>
 											{match.entry.reading && (
-												<span className="text-sm text-slate-500">
+												<span
+													lang={japaneseLang(match.entry.reading)}
+													className="text-sm text-slate-500"
+												>
 													{match.entry.reading}
 												</span>
 											)}
@@ -508,9 +533,8 @@ export default function DictionarySearch() {
 					value={query}
 					onChange={(event) => setQuery(event.target.value)}
 					placeholder="Palabra, lectura (kana o romaji) o kanji"
-					className="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus:border-slate-900 focus:outline-none"
+					className="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-400"
 					autoComplete="off"
-					autoFocus
 				/>
 				<p className="text-xs text-slate-500">
 					Puedes escribir en kana, en romaji o en español. Se muestran hasta{' '}

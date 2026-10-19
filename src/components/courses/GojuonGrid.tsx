@@ -33,7 +33,7 @@ export default function GojuonGrid({ items }: Props) {
 							<th
 								key={vowel}
 								scope="col"
-								className="pb-1 text-center text-xs font-medium text-slate-400"
+								className="pb-1 text-center text-xs font-medium text-slate-500"
 							>
 								{vowel}
 							</th>
@@ -45,7 +45,7 @@ export default function GojuonGrid({ items }: Props) {
 						<tr key={row.rowGroup}>
 							<th
 								scope="row"
-								className="pr-1 text-right text-xs font-medium text-slate-400"
+								className="pr-1 text-right text-xs font-medium text-slate-500"
 							>
 								{row.label}
 							</th>
@@ -59,11 +59,10 @@ export default function GojuonGrid({ items }: Props) {
 											<button
 												type="button"
 												onClick={() => speak(cell.prompt)}
-												title="Escuchar"
-												aria-label={`Escuchar: ${cell.prompt}`}
+												aria-label={`Escuchar: ${cell.prompt} (${cell.romaji})`}
 												className="flex h-full w-full flex-col items-center justify-center rounded leading-none hover:bg-slate-50"
 											>
-												<span className="text-2xl font-bold">
+												<span lang="ja" className="text-2xl font-bold">
 													{cell.prompt}
 												</span>
 												<span className="text-[11px] text-slate-500">
@@ -72,7 +71,7 @@ export default function GojuonGrid({ items }: Props) {
 											</button>
 										) : (
 											<span className="flex flex-col items-center leading-none">
-												<span className="text-2xl font-bold">
+												<span lang="ja" className="text-2xl font-bold">
 													{cell.prompt}
 												</span>
 												<span className="text-[11px] text-slate-500">

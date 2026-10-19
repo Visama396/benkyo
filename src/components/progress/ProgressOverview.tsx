@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { startOfDay } from '../../features/progress/daily-overview';
+import { japaneseLang } from '../../lib/japanese';
 import {
 	DEFAULT_ACTIVITY_DAYS,
 	buildProgressSummary,
@@ -131,17 +132,20 @@ export default function ProgressOverview() {
 					</span>
 				</div>
 
-				<div
-					className="flex h-24 items-end gap-1"
-					role="img"
-					aria-label={`Repasos por día en los últimos ${DEFAULT_ACTIVITY_DAYS} días`}
-				>
+				<p className="sr-only">
+					Repasos por día en los últimos {DEFAULT_ACTIVITY_DAYS} días:
+				</p>
+				<ul className="sr-only">
 					{summary.activity.map((day) => (
-						<div
-							key={day.key}
-							className="flex h-full flex-1 items-end"
-							title={`${day.key}: ${day.count} ${day.count === 1 ? 'repaso' : 'repasos'}`}
-						>
+						<li key={day.key}>
+							{day.key}: {day.count} {day.count === 1 ? 'repaso' : 'repasos'}
+						</li>
+					))}
+				</ul>
+
+				<div className="flex h-24 items-end gap-1" aria-hidden="true">
+					{summary.activity.map((day) => (
+						<div key={day.key} className="flex h-full flex-1 items-end">
 							<div
 								className="w-full rounded-sm bg-slate-900"
 								style={{ height: `${barPercent(day.count, maxActivity)}%` }}
@@ -219,10 +223,13 @@ export default function ProgressOverview() {
 								key={mistake.prompt}
 								className="flex items-center justify-between gap-3 py-2 text-sm"
 							>
-								<span className="font-medium text-slate-900">
+								<span
+									lang={japaneseLang(mistake.prompt)}
+									className="min-w-0 break-words font-medium text-slate-900"
+								>
 									{mistake.prompt}
 								</span>
-								<span className="text-slate-500">
+								<span className="shrink-0 text-slate-500">
 									{mistake.count} {mistake.count === 1 ? 'fallo' : 'fallos'}
 								</span>
 							</li>

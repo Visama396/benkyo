@@ -10,6 +10,7 @@ import {
 	type Grade,
 } from '../../domain/scheduling/fsrs';
 import { buildCardQuiz } from '../../features/reviews/card-quiz';
+import { japaneseLang } from '../../lib/japanese';
 import { speechText } from '../../lib/speech';
 import SpeakButton from '../audio/SpeakButton.tsx';
 import {
@@ -49,9 +50,9 @@ const GRADE_STAT_KEY: Record<Grade, keyof Omit<Stats, 'reviewed'>> = {
 
 const GRADE_BUTTON_CLASS: Record<Grade, string> = {
 	[Rating.Again]: 'bg-red-600 hover:bg-red-500',
-	[Rating.Hard]: 'bg-amber-500 hover:bg-amber-400',
-	[Rating.Good]: 'bg-green-600 hover:bg-green-500',
-	[Rating.Easy]: 'bg-sky-600 hover:bg-sky-500',
+	[Rating.Hard]: 'bg-amber-600 hover:bg-amber-500',
+	[Rating.Good]: 'bg-green-700 hover:bg-green-600',
+	[Rating.Easy]: 'bg-sky-700 hover:bg-sky-600',
 };
 
 const KEY_TO_GRADE: Record<string, Grade> = {
@@ -404,7 +405,7 @@ export default function StudySession() {
 					type="button"
 					onClick={handleSuspend}
 					disabled={saving}
-					className="rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
+					className="rounded-md px-3 py-2 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
 				>
 					Suspender
 				</button>
@@ -415,7 +416,12 @@ export default function StudySession() {
 					{LEARNING_ITEM_LABELS[current.content.itemType]}
 				</p>
 				<div className="flex items-center justify-center gap-2">
-					<p className="text-3xl font-bold">{current.content.prompt}</p>
+					<p
+						lang={japaneseLang(current.content.prompt ?? '')}
+						className="text-3xl font-bold"
+					>
+						{current.content.prompt}
+					</p>
 					{(quiz ? chosen !== null : revealed) && (
 						<SpeakButton
 							text={speechText(
@@ -431,12 +437,21 @@ export default function StudySession() {
 					chosen !== null && (
 						<div className="flex flex-col gap-1">
 							{current.content.reading && (
-								<p className="text-xl text-slate-700">
+								<p
+									lang={japaneseLang(current.content.reading ?? '')}
+									className="text-xl text-slate-700"
+								>
 									{current.content.reading}
 								</p>
 							)}
-							<p className="text-lg text-slate-900">{quiz.correct}</p>
 							<p
+								lang={japaneseLang(quiz.correct)}
+								className="text-lg text-slate-900"
+							>
+								{quiz.correct}
+							</p>
+							<p
+								role="status"
 								className={[
 									'text-sm font-medium',
 									chosen === quiz.correct ? 'text-green-700' : 'text-red-600',
@@ -451,12 +466,17 @@ export default function StudySession() {
 				) : revealed ? (
 					<div className="flex flex-col gap-1">
 						{current.content.reading && (
-							<p className="text-xl text-slate-700">
+							<p
+								lang={japaneseLang(current.content.reading ?? '')}
+								className="text-xl text-slate-700"
+							>
 								{current.content.reading}
 							</p>
 						)}
 						<p className="text-lg text-slate-900">
-							{current.content.answer ?? 'Sin respuesta'}
+							<span lang={japaneseLang(current.content.answer ?? '')}>
+								{current.content.answer ?? 'Sin respuesta'}
+							</span>
 						</p>
 					</div>
 				) : (
@@ -510,8 +530,13 @@ export default function StudySession() {
 									answered && !isCorrect && !isChosen ? 'opacity-50' : '',
 								].join(' ')}
 							>
-								<span className="text-xs text-slate-400">{position + 1}</span>
-								<span className="min-w-0 break-words">{option}</span>
+								<span className="text-xs text-slate-500">{position + 1}</span>
+								<span
+									lang={japaneseLang(option)}
+									className="min-w-0 break-words"
+								>
+									{option}
+								</span>
 							</button>
 						);
 					})}
@@ -532,7 +557,7 @@ export default function StudySession() {
 							>
 								<span>{GRADE_LABELS[grade]}</span>
 								{preview && (
-									<span className="text-xs font-normal opacity-90">
+									<span className="text-xs font-normal">
 										{formatInterval(new Date(), preview[grade].due)}
 									</span>
 								)}

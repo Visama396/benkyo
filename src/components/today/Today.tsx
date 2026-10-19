@@ -178,6 +178,7 @@ export default function Today() {
 				<div
 					className="h-2 w-full overflow-hidden rounded-full bg-slate-100"
 					role="progressbar"
+					aria-label="Progreso del objetivo diario"
 					aria-valuemin={0}
 					aria-valuemax={progress.goal}
 					aria-valuenow={progress.reviewed}

@@ -15,7 +15,7 @@ type StatusKind = 'ok' | 'warn' | 'error';
 type Status = { kind: StatusKind; text: string } | null;
 
 const fieldClass =
-	'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-slate-500';
+	'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-400';
 
 const buttonClass =
 	'self-start rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-700 disabled:opacity-50';

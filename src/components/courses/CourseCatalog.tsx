@@ -124,8 +124,8 @@ export default function CourseCatalog() {
 										href={lessonHref(course.slug, lesson.slug)}
 										className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50"
 									>
-										<span className="flex flex-col">
-											<span className="font-medium text-slate-900">
+										<span className="flex min-w-0 flex-col">
+											<span className="break-words font-medium text-slate-900">
 												{lesson.title}
 											</span>
 											<span className="text-xs text-slate-500">
@@ -135,7 +135,7 @@ export default function CourseCatalog() {
 										</span>
 										<span
 											className={[
-												'rounded-full px-2 py-0.5 text-xs font-medium',
+												'shrink-0 rounded-full px-2 py-0.5 text-xs font-medium',
 												STATUS_CLASSES[lesson.status],
 											].join(' ')}
 										>

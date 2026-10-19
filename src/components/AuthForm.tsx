@@ -17,11 +17,11 @@ interface Props {
 type Mode = 'login' | 'register';
 
 const fieldClass =
-	'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-slate-500';
+	'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-400';
 
 const tabClass = (isActive: boolean) =>
 	[
-		'flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+		'flex-1 rounded-md px-3 py-2.5 text-sm font-medium transition-colors',
 		isActive
 			? 'bg-white text-slate-900 shadow-sm'
 			: 'text-slate-600 hover:text-slate-900',

@@ -7,6 +7,7 @@ import {
 	type Exercise,
 	type ExerciseAnswer,
 } from '../../features/exercises/exercises';
+import { japaneseLang } from '../../lib/japanese';
 import { getSupabaseBrowserClient } from '../../lib/supabase/client';
 import { getExerciseStore } from '../../lib/supabase/exercises';
 
@@ -43,7 +44,7 @@ function optionClass(
 		return `${base} border-red-300 bg-red-50 text-red-900`;
 	}
 
-	return `${base} border-slate-200 text-slate-400`;
+	return `${base} border-slate-200 text-slate-500`;
 }
 
 export default function LessonExercises({ lessonId }: Props) {
@@ -147,6 +148,13 @@ export default function LessonExercises({ lessonId }: Props) {
 				{exercises.map((exercise, position) => {
 					const attempt = attempts[exercise.id];
 					const correctIds = correctOptionIds(exercise);
+					const answerText =
+						exercise.exerciseType === 'multiple_choice'
+							? exercise.options
+									.filter((option) => correctIds.includes(option.id))
+									.map((option) => option.text)
+									.join(', ')
+							: exercise.acceptedAnswers.join(', ');
 
 					return (
 						<li
@@ -158,7 +166,12 @@ export default function LessonExercises({ lessonId }: Props) {
 									Ejercicio {position + 1} ·{' '}
 									{EXERCISE_TYPE_LABELS[exercise.exerciseType]}
 								</span>
-								<p className="font-medium text-slate-900">{exercise.prompt}</p>
+								<p
+									lang={japaneseLang(exercise.prompt)}
+									className="font-medium text-slate-900"
+								>
+									{exercise.prompt}
+								</p>
 							</div>
 
 							{exercise.exerciseType === 'multiple_choice' ? (
@@ -176,7 +189,9 @@ export default function LessonExercises({ lessonId }: Props) {
 												}
 												className={optionClass(option, attempt)}
 											>
-												{option.text}
+												<span lang={japaneseLang(option.text)}>
+													{option.text}
+												</span>
 											</button>
 										</li>
 									))}
@@ -226,18 +241,14 @@ export default function LessonExercises({ lessonId }: Props) {
 											: 'text-sm font-medium text-red-700'
 									}
 								>
-									{attempt.correct
-										? '¡Correcto!'
-										: `No es correcto. Respuesta: ${
-												exercise.exerciseType === 'multiple_choice'
-													? exercise.options
-															.filter((option) =>
-																correctIds.includes(option.id),
-															)
-															.map((option) => option.text)
-															.join(', ')
-													: exercise.acceptedAnswers.join(', ')
-											}`}
+									{attempt.correct ? (
+										'¡Correcto!'
+									) : (
+										<>
+											No es correcto. Respuesta:{' '}
+											<span lang={japaneseLang(answerText)}>{answerText}</span>
+										</>
+									)}
 								</p>
 							)}
 						</li>

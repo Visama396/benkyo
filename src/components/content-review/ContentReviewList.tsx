@@ -10,6 +10,7 @@ import {
 	groupByKind,
 	summarizeByKind,
 } from '../../features/content-review/content-review';
+import { japaneseLang } from '../../lib/japanese';
 import { getSupabaseBrowserClient } from '../../lib/supabase/client';
 import { getContentReviewStore } from '../../lib/supabase/content-review';
 
@@ -20,11 +21,11 @@ type StatusFilter = 'draft' | 'all';
 
 /** Color del distintivo de cada tipo de contenido. */
 const KIND_STYLES: Record<ReviewKind, string> = {
-	kana: 'bg-amber-500 text-white',
-	kanji: 'bg-red-600 text-white',
-	vocabulary: 'bg-slate-900 text-white',
-	grammar: 'bg-emerald-600 text-white',
-	example: 'bg-sky-600 text-white',
+	kana: 'bg-amber-100 text-amber-900',
+	kanji: 'bg-red-100 text-red-900',
+	vocabulary: 'bg-slate-200 text-slate-900',
+	grammar: 'bg-emerald-100 text-emerald-900',
+	example: 'bg-sky-100 text-sky-900',
 };
 
 function StatusBadge({ status }: { status: ReviewItem['status'] }) {
@@ -43,12 +44,20 @@ function ItemCard({ item }: { item: ReviewItem }) {
 	return (
 		<li className="flex flex-col gap-1.5 rounded-xl border border-slate-200 p-3">
 			<div className="flex items-center justify-between gap-3">
-				<span className="flex items-baseline gap-2">
-					<span className="text-lg font-semibold text-slate-900">
+				<span className="flex min-w-0 items-baseline gap-2">
+					<span
+						lang={japaneseLang(item.label)}
+						className="break-words text-lg font-semibold text-slate-900"
+					>
 						{item.label}
 					</span>
 					{item.reading && (
-						<span className="text-sm text-slate-500">{item.reading}</span>
+						<span
+							lang={japaneseLang(item.reading)}
+							className="text-sm text-slate-500"
+						>
+							{item.reading}
+						</span>
 					)}
 				</span>
 				<StatusBadge status={item.status} />
@@ -60,7 +69,7 @@ function ItemCard({ item }: { item: ReviewItem }) {
 				<dl className="flex flex-col gap-0.5 text-xs text-slate-500">
 					{item.extras.map((entry) => (
 						<div key={entry.label} className="flex gap-2">
-							<dt className="shrink-0 text-slate-400">{entry.label}:</dt>
+							<dt className="shrink-0 text-slate-500">{entry.label}:</dt>
 							<dd className="text-slate-600">{entry.value}</dd>
 						</div>
 					))}
@@ -178,7 +187,7 @@ export default function ContentReviewList() {
 				<button
 					type="button"
 					onClick={() => setFilter('draft')}
-					className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${
+					className={`rounded-lg border px-3 py-2 text-sm font-medium ${
 						filter === 'draft'
 							? 'border-slate-900 bg-slate-900 text-white'
 							: 'border-slate-300 text-slate-700 hover:border-slate-500'
@@ -189,7 +198,7 @@ export default function ContentReviewList() {
 				<button
 					type="button"
 					onClick={() => setFilter('all')}
-					className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${
+					className={`rounded-lg border px-3 py-2 text-sm font-medium ${
 						filter === 'all'
 							? 'border-slate-900 bg-slate-900 text-white'
 							: 'border-slate-300 text-slate-700 hover:border-slate-500'

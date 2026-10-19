@@ -33,9 +33,13 @@ function Examples({ examples }: { examples: LessonItem['examples'] }) {
 		<ul className="flex flex-col gap-1.5">
 			{examples.map((example) => (
 				<li key={example.japanese} className="text-sm">
-					<p className="text-slate-900">{example.japanese}</p>
+					<p lang="ja" className="text-slate-900">
+						{example.japanese}
+					</p>
 					{example.reading && (
-						<p className="text-xs text-slate-500">{example.reading}</p>
+						<p lang="ja" className="text-xs text-slate-500">
+							{example.reading}
+						</p>
 					)}
 					<p className="text-slate-600">{example.translation}</p>
 				</li>
@@ -57,13 +61,13 @@ function Readings({ readings }: { readings: LessonItem['readings'] }) {
 			{on.length > 0 && (
 				<div className="flex gap-2">
 					<dt className="text-slate-500">On:</dt>
-					<dd>{on.map((reading) => reading.reading).join('、')}</dd>
+					<dd lang="ja">{on.map((reading) => reading.reading).join('、')}</dd>
 				</div>
 			)}
 			{kun.length > 0 && (
 				<div className="flex gap-2">
 					<dt className="text-slate-500">Kun:</dt>
-					<dd>{kun.map((reading) => reading.reading).join('、')}</dd>
+					<dd lang="ja">{kun.map((reading) => reading.reading).join('、')}</dd>
 				</div>
 			)}
 		</dl>
@@ -75,14 +79,18 @@ function LessonItemCard({ item }: { item: LessonItem }) {
 		<li className="flex flex-col gap-2 rounded-xl border border-slate-200 p-4">
 			{item.itemType === 'kana' ? (
 				<div className="flex items-baseline gap-3">
-					<span className="text-3xl font-bold">{item.prompt}</span>
+					<span lang="ja" className="text-3xl font-bold">
+						{item.prompt}
+					</span>
 					<span className="text-sm text-slate-600">{item.answer}</span>
 					<SpeakButton text={item.prompt} compact />
 				</div>
 			) : item.itemType === 'kanji' ? (
 				<div className="flex flex-col gap-2">
 					<div className="flex items-baseline gap-3">
-						<span className="text-3xl font-bold">{item.prompt}</span>
+						<span lang="ja" className="text-3xl font-bold">
+							{item.prompt}
+						</span>
 						<span className="text-sm text-slate-600">{item.answer}</span>
 						<SpeakButton
 							text={item.readings[0]?.reading ?? item.prompt}
@@ -107,9 +115,13 @@ function LessonItemCard({ item }: { item: LessonItem }) {
 			) : (
 				<div className="flex flex-col gap-2">
 					<div className="flex items-baseline gap-3">
-						<span className="text-2xl font-bold">{item.prompt}</span>
+						<span lang="ja" className="text-2xl font-bold">
+							{item.prompt}
+						</span>
 						{item.reading && (
-							<span className="text-sm text-slate-600">{item.reading}</span>
+							<span lang="ja" className="text-sm text-slate-600">
+								{item.reading}
+							</span>
 						)}
 						<SpeakButton text={item.reading ?? item.prompt} compact />
 					</div>
@@ -263,8 +275,10 @@ export default function LessonView({ courseSlug, lessonSlug }: Props) {
 					← {lesson.course.title}
 				</a>
 				<div className="flex items-center justify-between gap-3">
-					<h2 className="text-xl font-semibold">{lesson.title}</h2>
-					<span className="text-xs text-slate-500">
+					<h2 className="min-w-0 break-words text-xl font-semibold">
+						{lesson.title}
+					</h2>
+					<span className="shrink-0 text-xs text-slate-500">
 						{STATUS_LABELS[lesson.status]}
 					</span>
 				</div>
@@ -292,7 +306,7 @@ export default function LessonView({ courseSlug, lessonSlug }: Props) {
 			<div className="flex flex-col gap-3 border-t border-slate-200 pt-4">
 				{createdCards !== null ? (
 					<div className="flex flex-col gap-2">
-						<p className="text-sm text-green-700">
+						<p role="status" className="text-sm text-green-700">
 							{createdCards > 0
 								? `Lección completada. Se han añadido ${createdCards} ${createdCards === 1 ? 'tarjeta' : 'tarjetas'} para repasar.`
 								: 'Lección completada. Ya tenías todas sus tarjetas.'}

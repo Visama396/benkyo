@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { GRADE_LABELS } from '../../domain/scheduling/fsrs';
 import type { ReviewHistoryEntry } from '../../features/reviews/study-session';
+import { japaneseLang } from '../../lib/japanese';
 import { getSupabaseBrowserClient } from '../../lib/supabase/client';
 import { getReviewStore } from '../../lib/supabase/review-cards';
 
@@ -90,8 +91,13 @@ export default function ReviewHistory() {
 					key={entry.id}
 					className="flex items-center justify-between gap-3 px-4 py-2 text-sm"
 				>
-					<span className="font-medium text-slate-900">{entry.prompt}</span>
-					<span className="flex items-center gap-3 text-slate-500">
+					<span
+						lang={japaneseLang(entry.prompt)}
+						className="min-w-0 break-words font-medium text-slate-900"
+					>
+						{entry.prompt}
+					</span>
+					<span className="flex shrink-0 items-center gap-3 text-slate-500">
 						<span>{GRADE_LABELS[entry.rating] ?? '—'}</span>
 						<span>{dateFormatter.format(entry.reviewedAt)}</span>
 					</span>

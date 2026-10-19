@@ -23,11 +23,10 @@ export default function SpeakButton({ text, compact = false }: Props) {
 		<button
 			type="button"
 			onClick={() => speak(value)}
-			title="Escuchar"
 			aria-label={`Escuchar: ${value}`}
 			className={[
 				'inline-flex shrink-0 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900',
-				compact ? 'h-7 w-7' : 'h-9 w-9',
+				compact ? 'h-9 w-9' : 'h-11 w-11',
 			].join(' ')}
 		>
 			<svg
@@ -38,7 +37,7 @@ export default function SpeakButton({ text, compact = false }: Props) {
 				strokeLinecap="round"
 				strokeLinejoin="round"
 				aria-hidden="true"
-				className={compact ? 'h-4 w-4' : 'h-5 w-5'}
+				className={compact ? 'h-5 w-5' : 'h-6 w-6'}
 			>
 				<path d="M4 9v6h3.5L12 19V5L7.5 9H4Z" />
 				<path d="M16 8.5a5 5 0 0 1 0 7" />
