@@ -18,7 +18,7 @@ export interface JapaneseSpeech {
  *
  * La lista de voces puede llegar vacía y llenarse después, así que se escucha
  * el evento `voiceschanged`; sin esto, el botón no aparecería en el primer
- * render.
+ * render. En algunos navegadores, las voces tardan en cargarse.
  */
 export function useJapaneseSpeech(): JapaneseSpeech {
 	const [available, setAvailable] = useState(false);
@@ -31,9 +31,21 @@ export function useJapaneseSpeech(): JapaneseSpeech {
 		const synth = window.speechSynthesis;
 		const update = () => setAvailable(hasSpeechVoice(synth.getVoices()));
 
+		// Llama varias veces por si la primera llega vacía (no depende de
+		// voiceschanged).
 		update();
-		synth.addEventListener('voiceschanged', update);
+		if (!available) {
+			const timer = window.setTimeout(update, 500);
+			const timer2 = window.setTimeout(update, 1000);
+			synth.addEventListener('voiceschanged', update);
+			return () => {
+				window.clearTimeout(timer);
+				window.clearTimeout(timer2);
+				synth.removeEventListener('voiceschanged', update);
+			};
+		}
 
+		synth.addEventListener('voiceschanged', update);
 		return () => synth.removeEventListener('voiceschanged', update);
 	}, []);
 
