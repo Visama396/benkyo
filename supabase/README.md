@@ -32,9 +32,9 @@ Aplicar los archivos **en orden de nombre** (la marca de tiempo los ordena).
 ## Datos de ejemplo
 
 `seed.sql` inserta el contenido inicial del curso: los 92 kana (hiragana y
-katakana), 276 kanji con sus lecturas, 302 palabras N5 con sus relaciones con los
-kanji, 47 puntos de gramática con 147 frases de ejemplo, 78 ejercicios (65 de
-opción múltiple y 13 de escritura), un curso con 16 lecciones y 11 textos de lectura
+katakana), 483 kanji con sus lecturas, 733 palabras N5 con sus relaciones con los
+kanji, 79 puntos de gramática con 211 frases de ejemplo, 90 ejercicios (74 de
+opción múltiple y 16 de escritura), un curso con 19 lecciones y 11 textos de lectura
 con 76 frases y 554 tokens. Tres de los textos (`mi-familia`, `un-dia-de-lluvia`
 y `viaje-a-kioto`) son de práctica larga, de unas 5 minutos.
 
@@ -69,8 +69,10 @@ ejecutar `reviewed.sql` para cerrarlo. Eso incluye la ampliación de lectura
 (27 kanji, 23 palabras, 5 puntos de gramática, 8 frases y 4 textos), la segunda
 ampliación (95 palabras, 12 puntos de gramática, 16 frases, 3 lecciones, 12
 ejercicios y 3 textos largos), la cuarta ampliación (50 palabras, 12 puntos de
-gramática, 58 frases y 4 textos) y la quinta ampliación (81 palabras, 12 puntos
-de gramática, 58 frases de ejemplo, 6 lecciones y 24 ejercicios).
+gramática, 58 frases y 4 textos), la quinta ampliación (81 palabras, 12 puntos
+de gramática, 58 frases de ejemplo, 6 lecciones y 24 ejercicios) y la sexta
+ampliación (207 kanji, 431 palabras, 32 puntos de gramática, 64 frases de ejemplo,
+3 lecciones y 12 ejercicios).
 
 ## Identidad compartida
 

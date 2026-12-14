@@ -8,7 +8,7 @@
 export function requireEnv(value: unknown, name: string): string {
 	if (typeof value !== 'string' || value.trim() === '') {
 		throw new Error(
-			`Falta la variable de entorno ${name}. Copia .env.example a .env y completa los valores.`,
+			`Falta la variable de entorno ${name}. Defínela en tu archivo .env.`,
 		);
 	}
 
