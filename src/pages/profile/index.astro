@@ -1,5 +1,6 @@
 ---
 import ProfileForm from '../../components/ProfileForm.tsx';
+import BackupPanel from '../../components/profile/BackupPanel.tsx';
 import Layout from '../../layouts/Layout.astro';
 ---
 
@@ -10,6 +11,8 @@ import Layout from '../../layouts/Layout.astro';
 	</p>
 
 	<ProfileForm client:load />
+
+	<BackupPanel client:load />
 
 	<p class="text-sm text-slate-500">
 		Herramienta editorial:{' '}

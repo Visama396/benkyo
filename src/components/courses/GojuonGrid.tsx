@@ -1,6 +1,5 @@
 import { GOJUON_VOWELS, buildGojuonRows } from '../../domain/learning/kana';
 import type { LessonItem } from '../../features/courses/courses';
-import { useJapaneseSpeech } from '../audio/use-speech';
 
 interface Props {
 	items: LessonItem[];
@@ -9,12 +8,8 @@ interface Props {
 /**
  * Cuadrícula del gojūon para una lección de kana: una fila por grupo (a, ka,
  * sa…) y una columna por vocal. Los huecos del silabario se dejan vacíos.
- *
- * Si el navegador tiene voz japonesa, cada carácter se puede pulsar para oírlo.
  */
 export default function GojuonGrid({ items }: Props) {
-	const { available, speak } = useJapaneseSpeech();
-
 	const rows = buildGojuonRows(
 		items.map((item) => ({
 			prompt: item.prompt,
@@ -55,30 +50,14 @@ export default function GojuonGrid({ items }: Props) {
 									className="h-14 rounded-lg border border-slate-200 p-1 text-center align-middle"
 								>
 									{cell ? (
-										available ? (
-											<button
-												type="button"
-												onClick={() => speak(cell.prompt)}
-												aria-label={`Escuchar: ${cell.prompt} (${cell.romaji})`}
-												className="flex h-full w-full flex-col items-center justify-center rounded leading-none hover:bg-slate-50"
-											>
-												<span lang="ja" className="text-2xl font-bold">
-													{cell.prompt}
-												</span>
-												<span className="text-[11px] text-slate-500">
-													{cell.romaji}
-												</span>
-											</button>
-										) : (
-											<span className="flex flex-col items-center leading-none">
-												<span lang="ja" className="text-2xl font-bold">
-													{cell.prompt}
-												</span>
-												<span className="text-[11px] text-slate-500">
-													{cell.romaji}
-												</span>
+										<span className="flex flex-col items-center leading-none">
+											<span lang="ja" className="text-2xl font-bold">
+												{cell.prompt}
 											</span>
-										)
+											<span className="text-[11px] text-slate-500">
+												{cell.romaji}
+											</span>
+										</span>
 									) : null}
 								</td>
 							))}

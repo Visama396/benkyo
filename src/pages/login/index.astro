@@ -2,7 +2,7 @@
 import AuthForm from '../../components/AuthForm.tsx';
 import Layout from '../../layouts/Layout.astro';
 
-// `next` lo usa el futuro guardián de rutas para volver al destino original;
+// `next` lo usa el guardián de rutas para volver al destino original;
 // AuthForm lo valida antes de redirigir.
 const next = Astro.url.searchParams.get('next') ?? undefined;
 ---

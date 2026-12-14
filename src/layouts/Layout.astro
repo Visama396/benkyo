@@ -2,6 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 
 import AccountMenu from '../components/AccountMenu.tsx';
+import AuthGuard from '../components/AuthGuard.tsx';
 import NavLinks from '../components/NavLinks.astro';
 import '../styles/global.css';
 
@@ -10,6 +11,7 @@ interface Props {
 }
 
 const { title = 'Benkyo' } = Astro.props;
+const pathname = Astro.url.pathname;
 ---
 
 <html lang="es">
@@ -17,12 +19,20 @@ const { title = 'Benkyo' } = Astro.props;
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		<ClientRouter />
 	</head>
 	<body class="min-h-dvh bg-white text-slate-900">
+		<AuthGuard client:load pathname={pathname} />
+
 		<a
 			href="#contenido"
 			class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:shadow-md"

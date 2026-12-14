@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
 	isActiveNavItem,
+	isPublicPath,
+	loginHref,
 	NAV_ITEMS,
 	normalizePath,
 	sanitizeRedirect,
@@ -48,6 +50,38 @@ describe('isActiveNavItem', () => {
 		expect(isActiveNavItem('/', '/')).toBe(true);
 		expect(isActiveNavItem('/study', '/')).toBe(false);
 		expect(isActiveNavItem('/dictionary', '/')).toBe(false);
+	});
+});
+
+describe('isPublicPath', () => {
+	it('deja abierto el acceso', () => {
+		expect(isPublicPath('/login')).toBe(true);
+		expect(isPublicPath('/login/')).toBe(true);
+	});
+
+	it('exige sesión en el resto de rutas', () => {
+		expect(isPublicPath('/')).toBe(false);
+		expect(isPublicPath('/study')).toBe(false);
+		expect(isPublicPath('/courses/n5/leccion-1')).toBe(false);
+		expect(isPublicPath('/login-falso')).toBe(false);
+	});
+});
+
+describe('loginHref', () => {
+	it('guarda la ruta a la que volver', () => {
+		expect(loginHref('/study')).toBe('/login?next=%2Fstudy');
+		expect(loginHref('/courses/n5')).toBe('/login?next=%2Fcourses%2Fn5');
+	});
+
+	it('conserva la query de la ruta original', () => {
+		expect(loginHref('/study', '?filtro=kanji')).toBe(
+			'/login?next=%2Fstudy%3Ffiltro%3Dkanji',
+		);
+	});
+
+	it('no añade destino cuando ya es la raíz', () => {
+		expect(loginHref('/')).toBe('/login');
+		expect(loginHref('/', '')).toBe('/login');
 	});
 });
 

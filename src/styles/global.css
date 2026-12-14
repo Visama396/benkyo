@@ -1,1 +1,6 @@
 @import 'tailwindcss';
+
+/* Noto Sans JP solo para texto japonés; el texto latino sigue con la fuente del sistema. */
+:lang(ja) {
+	font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', Meiryo, sans-serif;
+}

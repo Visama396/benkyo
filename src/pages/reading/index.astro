@@ -1,0 +1,14 @@
+---
+import ReadingLibrary from '../../components/reading/ReadingLibrary.tsx';
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout title="Lectura · Benkyo">
+	<h1 class="text-2xl font-bold">Lectura</h1>
+	<p class="text-slate-600">
+		Textos cortos con furigana, traducción y el detalle de cada palabra. Toca
+		una palabra para ver qué significa o añadirla al estudio.
+	</p>
+
+	<ReadingLibrary client:load />
+</Layout>

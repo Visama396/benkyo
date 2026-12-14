@@ -75,6 +75,19 @@ describe('groupByKind', () => {
 		expect(groups[0].count).toEqual({ total: 2, draft: 1, reviewed: 1 });
 		expect(groups[1].label).toBe('Vocabulario');
 	});
+
+	it('deja la lectura al final', () => {
+		const groups = groupByKind([
+			item({ id: 'reading', kind: 'reading' }),
+			item({ id: 'vocabulary', kind: 'vocabulary' }),
+		]);
+
+		expect(groups.map((group) => group.kind)).toEqual([
+			'vocabulary',
+			'reading',
+		]);
+		expect(groups[1].label).toBe('Lectura');
+	});
 });
 
 describe('summarizeByKind', () => {

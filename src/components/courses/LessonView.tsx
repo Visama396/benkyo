@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 
 import LessonExercises from '../exercises/LessonExercises.tsx';
-import SpeakButton from '../audio/SpeakButton.tsx';
 import GojuonGrid from './GojuonGrid.tsx';
 import type {
 	LessonDetail,
@@ -32,16 +31,16 @@ function Examples({ examples }: { examples: LessonItem['examples'] }) {
 	return (
 		<ul className="flex flex-col gap-1.5">
 			{examples.map((example) => (
-				<li key={example.japanese} className="text-sm">
-					<p lang="ja" className="text-slate-900">
+				<li key={example.japanese} className="text-base">
+					<p lang="ja" className="text-lg leading-relaxed text-slate-900">
 						{example.japanese}
 					</p>
 					{example.reading && (
-						<p lang="ja" className="text-xs text-slate-500">
+						<p lang="ja" className="text-sm text-slate-500">
 							{example.reading}
 						</p>
 					)}
-					<p className="text-slate-600">{example.translation}</p>
+					<p className="text-sm text-slate-600">{example.translation}</p>
 				</li>
 			))}
 		</ul>
@@ -83,7 +82,6 @@ function LessonItemCard({ item }: { item: LessonItem }) {
 						{item.prompt}
 					</span>
 					<span className="text-sm text-slate-600">{item.answer}</span>
-					<SpeakButton text={item.prompt} compact />
 				</div>
 			) : item.itemType === 'kanji' ? (
 				<div className="flex flex-col gap-2">
@@ -92,10 +90,6 @@ function LessonItemCard({ item }: { item: LessonItem }) {
 							{item.prompt}
 						</span>
 						<span className="text-sm text-slate-600">{item.answer}</span>
-						<SpeakButton
-							text={item.readings[0]?.reading ?? item.prompt}
-							compact
-						/>
 					</div>
 					<Readings readings={item.readings} />
 				</div>
@@ -123,7 +117,6 @@ function LessonItemCard({ item }: { item: LessonItem }) {
 								{item.reading}
 							</span>
 						)}
-						<SpeakButton text={item.reading ?? item.prompt} compact />
 					</div>
 					{item.answer && <p className="text-slate-700">{item.answer}</p>}
 					<Examples examples={item.examples} />

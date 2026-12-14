@@ -26,6 +26,7 @@ const KIND_STYLES: Record<ReviewKind, string> = {
 	vocabulary: 'bg-slate-200 text-slate-900',
 	grammar: 'bg-emerald-100 text-emerald-900',
 	example: 'bg-sky-100 text-sky-900',
+	reading: 'bg-violet-100 text-violet-900',
 };
 
 function StatusBadge({ status }: { status: ReviewItem['status'] }) {
@@ -47,14 +48,20 @@ function ItemCard({ item }: { item: ReviewItem }) {
 				<span className="flex min-w-0 items-baseline gap-2">
 					<span
 						lang={japaneseLang(item.label)}
-						className="break-words text-lg font-semibold text-slate-900"
+						className={[
+							'break-words font-semibold text-slate-900',
+							japaneseLang(item.label) ? 'text-xl' : 'text-lg',
+						].join(' ')}
 					>
 						{item.label}
 					</span>
 					{item.reading && (
 						<span
 							lang={japaneseLang(item.reading)}
-							className="text-sm text-slate-500"
+							className={[
+								japaneseLang(item.reading) ? 'text-base' : 'text-sm',
+								'text-slate-500',
+							].join(' ')}
 						>
 							{item.reading}
 						</span>

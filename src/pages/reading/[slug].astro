@@ -1,0 +1,16 @@
+---
+// Los textos viven en Supabase, no en el repositorio, así que la lectura se
+// resuelve bajo demanda y no en el momento de la compilación.
+export const prerender = false;
+
+import ReadingView from '../../components/reading/ReadingView.tsx';
+import Layout from '../../layouts/Layout.astro';
+
+const slug = Astro.params.slug ?? '';
+---
+
+<Layout title="Lectura · Benkyo">
+	<h1 class="sr-only">Lectura</h1>
+
+	<ReadingView client:load slug={slug} />
+</Layout>

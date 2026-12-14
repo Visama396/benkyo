@@ -54,6 +54,9 @@ const GRAMMAR_SELECT = `
 const EXAMPLE_SELECT =
 	'id, japanese_text, reading_text, spanish_translation, review_status';
 
+const READING_SELECT =
+	'id, slug, title, description, jlpt_level, review_status';
+
 interface RawReading {
 	reading: string;
 	is_primary?: boolean;
@@ -114,6 +117,15 @@ interface RawExampleRow {
 	japanese_text: string;
 	reading_text: string | null;
 	spanish_translation: string;
+	review_status: string;
+}
+
+interface RawReadingTextRow {
+	id: string;
+	slug: string;
+	title: string;
+	description: string | null;
+	jlpt_level: number | null;
 	review_status: string;
 }
 
@@ -235,6 +247,22 @@ function toExampleItem(row: RawExampleRow): ReviewItem {
 	};
 }
 
+function toReadingItem(row: RawReadingTextRow): ReviewItem {
+	const extras: { label: string; value: string }[] = [];
+	extra(extras, 'Slug', row.slug);
+	extra(extras, 'JLPT', row.jlpt_level ? `N${row.jlpt_level}` : null);
+
+	return {
+		id: row.id,
+		kind: 'reading',
+		label: row.title,
+		reading: null,
+		meaning: row.description,
+		extras,
+		status: toReviewStatus(row.review_status),
+	};
+}
+
 /** Crea la implementación sobre un cliente concreto (por defecto, el del navegador). */
 export function createSupabaseContentReviewStore(
 	client?: SupabaseClient,
@@ -243,19 +271,22 @@ export function createSupabaseContentReviewStore(
 
 	return {
 		async listItems() {
-			const [kana, kanji, vocabulary, grammar, examples] = await Promise.all([
-				supabase.from('kana').select(KANA_SELECT),
-				supabase.from('kanji').select(KANJI_SELECT),
-				supabase.from('vocabulary').select(VOCABULARY_SELECT),
-				supabase.from('grammar_points').select(GRAMMAR_SELECT),
-				supabase.from('example_sentences').select(EXAMPLE_SELECT),
-			]);
+			const [kana, kanji, vocabulary, grammar, examples, reading] =
+				await Promise.all([
+					supabase.from('kana').select(KANA_SELECT),
+					supabase.from('kanji').select(KANJI_SELECT),
+					supabase.from('vocabulary').select(VOCABULARY_SELECT),
+					supabase.from('grammar_points').select(GRAMMAR_SELECT),
+					supabase.from('example_sentences').select(EXAMPLE_SELECT),
+					supabase.from('reading_texts').select(READING_SELECT),
+				]);
 
 			firstError(kana.error);
 			firstError(kanji.error);
 			firstError(vocabulary.error);
 			firstError(grammar.error);
 			firstError(examples.error);
+			firstError(reading.error);
 
 			return [
 				...((kana.data ?? []) as unknown as RawKanaRow[]).map(toKanaItem),
@@ -268,6 +299,9 @@ export function createSupabaseContentReviewStore(
 				),
 				...((examples.data ?? []) as unknown as RawExampleRow[]).map(
 					toExampleItem,
+				),
+				...((reading.data ?? []) as unknown as RawReadingTextRow[]).map(
+					toReadingItem,
 				),
 			];
 		},

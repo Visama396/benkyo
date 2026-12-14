@@ -8,9 +8,13 @@ export const NAV_ITEMS: NavItem[] = [
 	{ href: '/', label: 'Hoy' },
 	{ href: '/study', label: 'Estudio' },
 	{ href: '/courses', label: 'Cursos' },
+	{ href: '/reading', label: 'Lectura' },
 	{ href: '/progress', label: 'Progreso' },
 	{ href: '/dictionary', label: 'Diccionario' },
 ];
+
+/** Rutas que se pueden ver sin sesión. */
+export const PUBLIC_PATHS: readonly string[] = ['/login'];
 
 /** Quita las barras finales para comparar rutas de forma estable. */
 export function normalizePath(pathname: string): string {
@@ -42,6 +46,32 @@ export function sanitizeRedirect(
 	}
 
 	return path;
+}
+
+/**
+ * Indica si una ruta se puede abrir sin sesión. Las rutas públicas y sus
+ * subrutas lo son; el resto exige una cuenta.
+ */
+export function isPublicPath(pathname: string): boolean {
+	const current = normalizePath(pathname);
+
+	return PUBLIC_PATHS.some(
+		(path) => current === path || current.startsWith(`${path}/`),
+	);
+}
+
+/**
+ * Ruta de acceso que recuerda a dónde volver. La query se conserva para no
+ * perder filtros al iniciar sesión.
+ */
+export function loginHref(pathname: string, search = ''): string {
+	const target = `${normalizePath(pathname)}${search}`;
+
+	if (target === '/') {
+		return '/login';
+	}
+
+	return `/login?next=${encodeURIComponent(target)}`;
 }
 
 /**

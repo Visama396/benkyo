@@ -13,8 +13,11 @@ import type { LearningItemType } from '../../domain/learning/learning-items';
 /** Estado editorial de una fila de contenido. */
 export type ReviewStatus = 'draft' | 'reviewed';
 
-/** Qué se revisa. Las frases de ejemplo no son elementos de aprendizaje. */
-export type ReviewKind = LearningItemType | 'example';
+/**
+ * Qué se revisa. Las frases de ejemplo y los textos de lectura no son
+ * elementos de aprendizaje.
+ */
+export type ReviewKind = LearningItemType | 'example' | 'reading';
 
 /** Nombre visible de cada grupo (en plural). */
 export const REVIEW_KIND_LABELS: Record<ReviewKind, string> = {
@@ -23,6 +26,7 @@ export const REVIEW_KIND_LABELS: Record<ReviewKind, string> = {
 	vocabulary: 'Vocabulario',
 	grammar: 'Gramática',
 	example: 'Frases de ejemplo',
+	reading: 'Lectura',
 };
 
 /** Orden en el que se muestran los grupos. */
@@ -32,6 +36,7 @@ export const REVIEW_KIND_ORDER: ReviewKind[] = [
 	'vocabulary',
 	'grammar',
 	'example',
+	'reading',
 ];
 
 /** Una fila de contenido lista para revisar. */

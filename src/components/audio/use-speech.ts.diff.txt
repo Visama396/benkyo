@@ -1,7 +1,0 @@
-In browsers, `speechSynthesis.getVoices()` can return an empty array on first
-call (especially on Chrome/Chromium and some Linux setups). The previous code
-listened to `voiceschanged`, but in practice it is sometimes necessary to poll
-once or twice for voices to appear. This change tries immediately, and if
-no voice is found it retries after 500 ms and 1000 ms; it still listens to
-the `voiceschanged` event. The fix is in the client-side hook only and does
-not change the logic that decides whether to show the speaker button.

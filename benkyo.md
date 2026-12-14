@@ -2,8 +2,8 @@
 
 > Documento de dirección del proyecto. Fuente de verdad para decisiones, alcance, arquitectura, modelo de datos y progreso.
 
-- **Estado:** planificación inicial
-- **Última actualización:** 2026-10-17
+- **Estado:** Fase 5 — Estabilización (en curso)
+- **Última actualización:** 2026-12-14
 - **Stack previsto:** Astro, React, TypeScript, Tailwind CSS y Supabase
 - **Objetivo:** construir una aplicación web personal, adaptable a móvil y escritorio, para aprender japonés mediante vocabulario, kanji, gramática, lectura y repetición espaciada.
 
@@ -75,11 +75,11 @@ El ciclo principal de aprendizaje será:
 
 > Actualizar al terminar cada sesión.
 
-- **Fase actual:** 5 — Estabilización (siguiente), después de cerrar la Fase 4 y las mejoras de estudio (kana, repaso con opciones, pronunciación) y la revisión editorial.
-- **Estado:** la aplicación se ejecuta, compila, pasa lint, formato y pruebas (183). Todas las migraciones (Fase 2, Fase 3, ejercicios y diccionario) y el `seed.sql` están aplicadas, con las lecciones de kana ya fusionadas, y el contenido está revisado. Verificado contra la API: 25/25 (bucle completo), 24/24 (ejercicios y progreso), 37/37 (diccionario), 24/24 (revisión de contenido), 12/12 (catálogo de respuestas del repaso) y 41/41 (lecciones de kana fusionadas).
-- **Último hito:** las lecciones de kana fusionadas están aplicadas y verificadas: `hiragana` y `katakana` con 46 elementos cada una, 15 ejercicios bien formados por silabario y 46 tarjetas al completarlas (41/41).
+- **Fase actual:** 5 — Estabilización (en curso), después de cerrar la Fase 4 y las mejoras de estudio (kana y repaso con opciones) y la revisión editorial.
+- **Estado:** la aplicación se ejecuta, compila, pasa lint, formato y pruebas (191). La migración de lectura (`20261126100000`) ya está aplicada. El `seed.sql` con la quinta ampliación está en el repositorio y hay que reejecutarlo para cargar las palabras, la gramática y las lecciones nuevas. Verificado contra la API antes de la ampliación: 25/25 (bucle completo), 24/24 (ejercicios y progreso), 37/37 (diccionario), 24/24 (revisión de contenido), 12/12 (catálogo de respuestas del repaso) y 41/41 (lecciones de kana fusionadas).
+- **Último hito:** quinta ampliación de contenido: 81 palabras N5 (ciudad, salud, comida japonesa, trabajo, estudios y hobbies), 12 puntos de gramática (て, てもいい, てはいけない, なければならない, ので, のに, しか…ない, すぎる, そう, と思う, 前に/後で y とき) con 58 frases de ejemplo y relaciones con el vocabulario, y 6 lecciones nuevas (`la-ciudad`, `la-salud`, `la-comida-japonesa`, `el-trabajo`, `los-estudios` y `los-hobbies`) con 97 elementos y 24 ejercicios. Totales del seed: 302 palabras, 47 puntos de gramática, 147 frases de ejemplo, 16 lecciones, 78 ejercicios, 11 textos, 76 frases de lectura y 554 tokens. Comprobación estructural: 0 duplicados, 0 referencias huérfanas y paréntesis equilibrados. 191 pruebas en verde.
 - **Trabajo en curso:** ninguno.
-- **Siguiente paso:** abrir la Fase 5 (Estabilización).
+- **Siguiente paso:** reejecutar `seed.sql`; revisar el contenido nuevo en `/review` y ejecutar `reviewed.sql`; probar las lecciones nuevas con una sesión real.
 - **Bloqueos:** ninguno; las migraciones se siguen aplicando a mano desde el panel.
 
 ### Registro de sesiones
@@ -111,6 +111,13 @@ El ciclo principal de aprendizaje será:
 | 2026-10-18 | Pronunciación con la voz del navegador | `lib/speech.ts` elige la voz japonesa y el texto que se pronuncia (la lectura, no el kanji suelto); `SpeakButton` y `useJapaneseSpeech` ocultan el botón si el sistema no tiene voz japonesa. Está en la cuadrícula de kana, las lecciones, el detalle del diccionario y las tarjetas de repaso (solo tras responder). 176 pruebas en verde | Reejecutar el seed, verificar las lecciones de kana y revisar el contenido en `draft` |
 | 2026-10-18 | Contenido inicial revisado | Las 188 filas (53 palabras, 92 kana, 30 kanji, 6 puntos de gramática y 7 frases de ejemplo) pasan de `draft` a `reviewed` con el SQL de `supabase/reviewed.sql`, aplicado desde fuera de la app (el cliente sigue sin poder escribir contenido); quedan 0 filas en borrador | Reejecutar el seed, verificar las lecciones de kana contra la API y abrir la Fase 5 |
 | 2026-10-18 | Lecciones de kana aplicadas y verificadas | Reejecutado el `seed.sql`: quedan 6 lecciones (`hiragana` y `katakana` con 46 elementos cada una, 15 ejercicios por silabario y 37 en total con 136 opciones) y desaparecen las antiguas. 41 comprobaciones contra la API en verde: silabario completo y filas del gojūon, cuatro opciones distintas con una sola correcta y correcta rotando de posición, distractores del mismo silabario y de la misma fila, `benkyo_complete_lesson` crea las 46 tarjetas, contenido compartido y tarjetas aisladas entre cuentas, cuentas temporales borradas | Abrir la Fase 5 (Estabilización) |
+| 2026-11-26 | Fase 5: guardián de rutas y copia de seguridad | `AuthGuard` en el layout: sin sesión vuelve a `/login?next=…` y con sesión saca del formulario de acceso; RLS sigue siendo la protección real. `exportBackup()` descarga en JSON las tarjetas, los repasos y el progreso de lecciones, paginando el historial para no cortarlo en 1000 filas; el botón vive en `/profile`. Documentación de recuperación en `README.md` y `supabase/README.md`, y 9 pruebas nuevas (192 en total) | Probar recuperación de sesión y errores de red, usar la aplicación y cerrar la Fase 5 |
+| 2026-11-28 | Lectura graduada y ampliación de contenido | Migraciones `20261126100000` (textos, frases y tokens) y `20261126101000` (frases guardadas con RLS); páginas `/reading`, `/reading/[slug]` y `/reading/saved`; islotes `ReadingLibrary`, `ReadingView` y `SavedPhrases`; lógica pura en `features/reading` y acceso Supabase en `lib/supabase/reading.ts`; enlace «Lectura» en la navegación. El seed añade 27 kanji, 23 palabras, 5 puntos de gramática, 8 frases de ejemplo, una lección nueva y 4 textos (16 frases, 100 tokens), con una comprobación SQL de que los tokens reconstruyen cada frase. La copia de seguridad pasa a la versión 2 e incluye `saved_phrases`. 11 pruebas nuevas (203 en total) | Aplicar las migraciones y el seed, revisar el contenido nuevo en `/review` y probar la lectura con una sesión real |
+| 2026-11-29 | Textos largos de lectura y segunda ampliación de contenido | Migraciones de lectura aplicadas. Tres textos nuevos de 10 frases y unos 5 minutos (`mi-familia`, `un-dia-de-lluvia`, `viaje-a-kioto`) con 30 frases y 221 tokens enlazados al diccionario. La ampliación añade 95 palabras N5 (familia, clima, viajes, casa y verbos), 12 puntos de gramática (も, から, まで, が adversativo, ね/よ, demostrativos, います/あります, てください, ています, な, たい y かった), 16 frases de ejemplo, 3 lecciones (`la-familia`, `el-tiempo`, `de-viaje`) con 52 elementos y 12 ejercicios. El seed se validó contra un Postgres en memoria: 7 textos, 46 frases, 321 tokens, 0 desajustes y 0 tokens huérfanos; `reviewed.sql` deja 0 borradores | Reejecutar el seed, revisar en `/review` y probar los textos y las lecciones nuevas |
+| 2026-12-01 | Lectura continua y retirada de funciones | Los textos se muestran como un único párrafo continuo, sin una tarjeta por frase. Se eliminan «Guardar frase», `/reading/saved` y la tabla `saved_phrases` (la migración deja de crearse); la copia de seguridad sube a la versión 3 sin esas filas. También se retira la pronunciación con la voz del navegador (ADR-032). El furigana se alinea por kanji y no anota el kana. 191 pruebas en verde | Probar «Mi día» y los textos largos con una sesión real |
+| 2026-12-01 | Cuarta ampliación de contenido | 50 palabras N5 (rutina, escuela, comida, casa y estaciones), 12 puntos de gramática (に, で de medio, を de recorrido, から…まで, より, だけ, ながら, てから, ないでください, ませんか, ことがある y つもり) con 58 frases de ejemplo y relaciones con el vocabulario, y 4 textos nuevos (`el-desayuno`, `un-paseo-por-el-parque`, `la-biblioteca` y `el-invierno`) con 30 frases y 233 tokens. Totales: 221 palabras, 35 puntos de gramática, 89 frases de ejemplo, 11 textos, 76 frases de lectura y 554 tokens. Comprobación estructural de tokens y referencias: 0 desajustes | Reejecutar el seed y revisar el contenido nuevo |
+| 2026-12-14 | Quinta ampliación de contenido | 81 palabras N5 (ciudad, salud, comida japonesa, trabajo, estudios y hobbies), 12 puntos de gramática (て, てもいい, てはいけない, なければならない, ので, のに, しか…ない, すぎる, そう, と思う, 前に/後で y とき) con 58 frases de ejemplo y relaciones con el vocabulario, y 6 lecciones nuevas (`la-ciudad`, `la-salud`, `la-comida-japonesa`, `el-trabajo`, `los-estudios` y `los-hobbies`) con 97 elementos y 24 ejercicios. Totales: 302 palabras, 47 puntos de gramática, 147 frases de ejemplo, 16 lecciones y 78 ejercicios. Comprobación estructural: 0 duplicados, 0 referencias huérfanas y paréntesis equilibrados | Reejecutar el seed, revisar el contenido nuevo en `/review`, ejecutar `reviewed.sql` y probar las lecciones |
+| 2026-12-14 | Catálogo completo de kanji del vocabulario | El detalle de una palabra solo muestra los kanji que existen en la tabla `kanji`, y faltaban 218 (今, 友, 達, 語, 私, 家, 会, 社, 仕, 事, 天, 気, 曜, 親, 雨, 春…): 今日 enseñaba 日 (ニチ) pero no 今 (コン). Se añade 今 y el resto del catálogo (lecturas on/kun, trazos y significado en español) para que cada palabra muestre todos sus kanji. Totales: 276 kanji, 0 caracteres usados sin entrada | Reejecutar el seed y comprobar palabras como 今日, 友達 y 会社 en `/dictionary` |
 
 ---
 
@@ -120,21 +127,22 @@ El MVP debe completar un ciclo de aprendizaje funcional sin intentar cubrir todo
 
 ### Incluido
 
-- [ ] Proyecto Astro, React, TypeScript y Tailwind.
-- [ ] Diseño adaptable y navegación.
-- [ ] Autenticación y perfil personal.
-- [ ] Esquema de base de datos y migraciones.
-- [ ] Seguridad RLS.
-- [ ] Vocabulario y kanji.
-- [ ] Contenido inicial revisado.
-- [ ] Tarjetas de estudio.
-- [ ] Repetición espaciada con una biblioteca compatible con FSRS.
-- [ ] Historial de intentos.
-- [ ] Cursos, lecciones y ejercicios básicos.
-- [ ] Seguimiento del progreso.
-- [ ] Diccionario con búsqueda básica.
-- [ ] Pronunciación con la voz del navegador.
-- [ ] Pruebas de la lógica crítica.
+- [x] Proyecto Astro, React, TypeScript y Tailwind.
+- [x] Diseño adaptable y navegación.
+- [x] Autenticación y perfil personal.
+- [x] Esquema de base de datos y migraciones.
+- [x] Seguridad RLS.
+- [x] Vocabulario y kanji.
+- [x] Contenido inicial revisado.
+- [x] Tarjetas de estudio.
+- [x] Repetición espaciada con una biblioteca compatible con FSRS.
+- [x] Historial de intentos.
+- [x] Cursos, lecciones y ejercicios básicos.
+- [x] Seguimiento del progreso.
+- [x] Diccionario con búsqueda básica.
+- [x] Lectura graduada con furigana.
+- [x] Copia de seguridad descargable.
+- [x] Pruebas de la lógica crítica.
 
 ### Fuera del MVP
 
@@ -395,6 +403,49 @@ La frase vive una sola vez en `example_sentences`; estas tablas la relacionan co
 
 - `vocabulary_id` / `grammar_point_id`
 - `example_sentence_id`
+
+#### `reading_texts`
+
+Implementada en `20261126100000_create_reading_tables.sql`. Un texto de lectura
+graduada es contenido compartido y de solo lectura.
+
+- `id`
+- `slug`: identificador legible, único.
+- `title`
+- `description`
+- `jlpt_level`: orientativo y nullable.
+- `sort_order`
+- `published`: decide si se muestra en `/reading`.
+- `review_status`: estado editorial (`draft` o `reviewed`).
+
+#### `reading_sentences`
+
+- `id`
+- `reading_text_id`: referencia a `reading_texts`.
+- `japanese_text`
+- `spanish_translation`
+- `reading_text`: lectura completa de la frase.
+- `sort_order`
+- Clave única: `(reading_text_id, sort_order)`.
+
+#### `reading_tokens`
+
+Cada frase se divide en tokens para pintar el furigana por palabra y abrir el
+detalle sin salir del texto. Los tokens no son elementos de aprendizaje: una
+partícula o un signo también necesitan lectura y explicación.
+
+- `id`
+- `sentence_id`: referencia a `reading_sentences`.
+- `surface`: lo que se ve (puede ser una forma conjugada, `行きます`).
+- `reading`: lectura para el furigana; en las partículas, la real (`は` → `わ`).
+- `meaning`: significado o explicación breve.
+- `learning_item_id`: referencia opcional a `learning_items` para añadir la
+  palabra al estudio.
+- `sort_order`
+- Clave única: `(sentence_id, sort_order)`.
+
+La suma de `surface` de los tokens de una frase debe coincidir con su
+`japanese_text`; el seed lo comprueba y falla si no cuadra.
 
 ### 6.2. Cursos y ejercicios
 
@@ -674,7 +725,7 @@ Antes de incorporar o distribuir datos, revisar licencias, atribución y condici
 
 La IA puede ayudar a redactar borradores, pero no debe ser la única fuente de validación lingüística.
 
-Para el paso 6, la página `/review` presenta el contenido agrupado por tipo con los datos que hay que comprobar (lecturas, ejemplos, nivel JLPT, notas) y señala qué filas siguen en `draft`. Es de solo lectura: el cliente no escribe contenido, así que el cambio a `reviewed` se hace fuera de la aplicación (el SQL Editor o un script con la clave de servicio), con el SQL de `supabase/reviewed.sql` (ADR-029).
+Para el paso 6, la página `/review` presenta el contenido agrupado por tipo —incluidos los textos de lectura— con los datos que hay que comprobar (lecturas, ejemplos, nivel JLPT, notas) y señala qué filas siguen en `draft`. Es de solo lectura: el cliente no escribe contenido, así que el cambio a `reviewed` se hace fuera de la aplicación (el SQL Editor o un script con la clave de servicio), con el SQL de `supabase/reviewed.sql` (ADR-029).
 
 ---
 
@@ -695,7 +746,6 @@ Para el paso 6, la página `/review` presenta el contenido agrupado por tipo con
 - En el resto, la respuesta se muestra al pedirla y la califica la persona.
 - Explicación o ejemplo opcional.
 - Progreso de la sesión.
-- Pronunciación de la respuesta, una vez contestada (ADR-032).
 
 ### Cursos y lecciones
 
@@ -705,7 +755,6 @@ Para el paso 6, la página `/review` presenta el contenido agrupado por tipo con
 - Ejercicios progresivos.
 - Registro de finalización.
 - Las lecciones de kana muestran el silabario completo en la cuadrícula del gojūon (una fila por grupo, una columna por vocal) y quince preguntas de opción múltiple (ADR-030).
-- Cada kana de la cuadrícula y cada palabra, kanji o ejemplo se puede escuchar (ADR-032).
 
 ### Diccionario
 
@@ -714,18 +763,17 @@ Para el paso 6, la página `/review` presenta el contenido agrupado por tipo con
 - Ejemplos.
 - Relaciones entre elementos.
 - Acción para crear una tarjeta.
-- Pronunciación de la palabra o la lectura (ADR-032).
 
 La página `/dictionary` carga el catálogo una vez y busca en memoria por escritura, lectura (en kana o en romaji, que se convierte a hiragana) o kanji, además del significado en español. Un resultado se abre en un panel con sus lecturas, ejemplos, relaciones y la acción para añadirlo al estudio (ADR-027, ADR-028).
 
-### Pronunciación
+### Lectura
 
-- Escuchar kana, palabras y lecturas con la voz japonesa del navegador.
-- Sin archivos de audio: se usa la Web Speech API, que aprovecha la voz del sistema (ADR-032).
-- El botón solo aparece si hay una voz en japonés; si no, se oculta.
-- No se pide permiso ni se descarga nada, y funciona sin conexión si el sistema tiene la voz instalada.
+- Textos agrupados por nivel, con título y descripción: desde textos de 4 frases hasta textos de práctica de 10 frases y unos 5 minutos.
+- Texto continuo, como una página de libro, con furigana configurable y traducción a demanda.
+- Detalle de cada palabra al tocarla: lectura, significado y acción para añadirla al estudio.
 
-El botón de escuchar acompaña a los kana de la cuadrícula, a las palabras y kanji de las lecciones, al detalle del diccionario y a las tarjetas de repaso. En el repaso aparece solo después de responder, para no dar la respuesta en la pregunta de opciones. En los kanji se pronuncia la lectura, nunca el carácter suelto.
+`/reading` lista los textos publicados; `/reading/[slug]` carga sus frases y
+tokens y guarda la preferencia de furigana en `localStorage` (ADR-035).
 
 ### Progreso
 
@@ -781,9 +829,10 @@ Completar cada fase antes de dar por terminada la anterior.
 
 **Hito:** el espacio personal está protegido.
 
-> El acceso, el perfil y RLS están en su sitio, pero las páginas siguen siendo
-> públicas a propósito: la protección de rutas se añadirá cuando haya contenido
-> real que proteger. El `?next=` de `/login` ya deja el terreno preparado.
+> El acceso, el perfil y RLS están en su sitio, pero en esta fase las páginas
+> siguen siendo públicas a propósito: la protección de rutas se añadió en la
+> Fase 5 con `AuthGuard` (ADR-033). El `?next=` de `/login` ya dejó el terreno
+> preparado.
 
 ### Fase 2 — Motor de repetición
 
@@ -834,15 +883,30 @@ Segunda entrega:
 
 **Hito:** consultar y añadir una palabra al estudio es sencillo y fiable.
 
+### Fase 4.5 — Lectura graduada y ampliación de contenido
+
+- [x] Crear el modelo de textos, frases y tokens (`reading_texts`, `reading_sentences`, `reading_tokens`).
+- [x] Implementar `/reading` y `/reading/[slug]`.
+- [x] Furigana configurable, traducción y detalle de palabras.
+- [x] Añadir 4 textos de ejemplo (16 frases y 100 tokens).
+- [x] Añadir 3 textos largos de práctica de unos 5 minutos (30 frases y 221 tokens).
+- [x] Ampliar el contenido con 27 kanji, 23 palabras, 5 puntos de gramática, 8 frases y una lección nueva.
+- [x] Ampliar de nuevo con 95 palabras, 12 puntos de gramática, 16 frases de ejemplo, 3 lecciones y 12 ejercicios.
+- [x] Cuarta ampliación con 50 palabras, 12 puntos de gramática, 58 frases de ejemplo y 4 textos nuevos.
+- [x] Quinta ampliación con 81 palabras, 12 puntos de gramática, 58 frases de ejemplo y 6 lecciones con 24 ejercicios.
+- [ ] Revisar el contenido nuevo y pasarlo a `reviewed`.
+
+**Hito:** leer un texto corto o uno de unos 5 minutos y consultar sus palabras.
+
 ### Fase 5 — Estabilización
 
-- [ ] Revisar diseño móvil.
-- [ ] Revisar accesibilidad.
+- [x] Revisar diseño móvil.
+- [x] Revisar accesibilidad.
 - [ ] Probar recuperación de sesión.
 - [ ] Probar persistencia y errores de red.
-- [ ] Añadir exportación o respaldo.
-- [ ] Revisar seguridad y RLS.
-- [ ] Documentar instalación y recuperación.
+- [x] Añadir exportación o respaldo.
+- [x] Revisar seguridad y RLS.
+- [x] Documentar instalación y recuperación.
 - [ ] Usar la aplicación y registrar fricciones.
 
 **Hito:** aplicación personal utilizable de principio a fin.
@@ -851,19 +915,19 @@ Segunda entrega:
 
 ## 11. Criterios de aceptación globales
 
-- [ ] Se puede iniciar y cerrar sesión.
-- [ ] Los datos privados están aislados por usuario.
-- [ ] El contenido lingüístico se puede consultar.
-- [ ] Se puede completar una lección.
-- [ ] Se pueden estudiar tarjetas nuevas y vencidas.
-- [ ] Cada calificación actualiza el calendario de repaso.
-- [ ] El historial no duplica intentos ante reintentos.
-- [ ] El progreso persiste al recargar.
-- [ ] Se pueden consultar los repasos pendientes.
-- [ ] La interfaz funciona en móvil y escritorio.
-- [ ] La lógica crítica tiene pruebas automatizadas.
-- [ ] La instalación local está documentada.
-- [ ] Existe una estrategia de respaldo o exportación.
+- [x] Se puede iniciar y cerrar sesión.
+- [x] Los datos privados están aislados por usuario.
+- [x] El contenido lingüístico se puede consultar.
+- [x] Se puede completar una lección.
+- [x] Se pueden estudiar tarjetas nuevas y vencidas.
+- [x] Cada calificación actualiza el calendario de repaso.
+- [x] El historial no duplica intentos ante reintentos.
+- [x] El progreso persiste al recargar.
+- [x] Se pueden consultar los repasos pendientes.
+- [x] La interfaz funciona en móvil y escritorio.
+- [x] La lógica crítica tiene pruebas automatizadas.
+- [x] La instalación local está documentada.
+- [x] Existe una estrategia de respaldo o exportación.
 
 ---
 
@@ -883,7 +947,6 @@ Priorizar:
 - Agrupación y recuento del contenido por estado de revisión.
 - Colocación de los kana en la cuadrícula del gojūon (fila y columna).
 - Construcción de las opciones del repaso y elección de distractores.
-- Elección de la voz japonesa y del texto que se pronuncia.
 
 ### Pruebas de integración
 
@@ -942,16 +1005,15 @@ Estas tareas no forman parte del MVP.
 
 ### Lectura
 
-- [ ] Lector de textos graduados.
-- [ ] Furigana configurable.
-- [ ] Consulta de palabras al tocarlas.
-- [ ] Guardar frases y expresiones.
+- [x] Lector de textos graduados.
+- [x] Furigana configurable.
+- [x] Consulta de palabras al tocarlas.
 - [ ] Marcar palabras conocidas y desconocidas.
 
 ### Audio
 
-- [x] Audio de palabras y frases (voz del navegador; ADR-032).
-- [ ] Audio grabado con voz humana, más fiable que la del sistema.
+- [ ] Audio de palabras y frases.
+- [ ] Audio grabado con voz humana.
 - [ ] Comprensión auditiva.
 - [ ] Reproducción lenta.
 - [ ] Repetición de fragmentos.
@@ -993,9 +1055,9 @@ Si una decisión se reemplaza, conservar el registro anterior y documentar la nu
 | ADR-002 | 2026-10-17 | Usar Astro, React, TypeScript, Tailwind y Supabase | Reutilizar un stack conocido | Aceptada |
 | ADR-003 | 2026-10-17 | Separar contenido, cursos y progreso | Facilitar reutilización y evolución | Aceptada |
 | ADR-004 | 2026-10-17 | Evaluar FSRS mediante una biblioteca existente | Evitar implementar un algoritmo complejo desde cero | Aceptada (ver ADR-016) |
-| ADR-005 | 2026-10-17 | Excluir IA, voz y modo offline completo del MVP | Reducir alcance | Aceptada (la voz vuelve en ADR-032, sin IA ni audio grabado) |
+| ADR-005 | 2026-10-17 | Excluir IA, voz y modo offline completo del MVP | Reducir alcance | Aceptada (sin IA ni audio) |
 | ADR-006 | 2026-10-17 | Usar Prettier y ESLint para formato y linting | Herramientas conocidas y con soporte para `.astro`; evita configuraciones propias | Aceptada |
-| ADR-007 | 2026-10-17 | Navegación: barra lateral en escritorio y navegación inferior en móvil | Estructura estable con cuatro secciones, accesible desde el pulgar en móvil y con áreas táctiles de al menos 56 px | Aceptada (ver ADR-025) |
+| ADR-007 | 2026-10-17 | Navegación: barra lateral en escritorio y navegación inferior en móvil | Estructura estable con cuatro secciones, accesible desde el pulgar en móvil y con áreas táctiles de al menos 56 px | Aceptada (ver ADR-025 y ADR-036) |
 | ADR-008 | 2026-10-17 | Aplicar las migraciones a mano desde el panel de Supabase | El proyecto no está enlazado a la CLI y comparte base de datos con proyectos anteriores; permite revisar el SQL antes de ejecutarlo | Aceptada |
 | ADR-009 | 2026-10-17 | Prefijar con `benkyo_` los ayudantes y disparadores propios | La base de datos se comparte con proyectos anteriores y no se deben sobrescribir funciones ajenas | Aceptada |
 | ADR-010 | 2026-10-17 | Reutilizar la tabla compartida `accounts` como identidad, con Supabase Auth y correo interno `${username}@app.local` | Es la convención de los demás proyectos de esta base de datos; evita duplicar usuarios y contraseñas | Aceptada |
@@ -1013,14 +1075,18 @@ Si una decisión se reemplaza, conservar el registro anterior y documentar la nu
 | ADR-022 | 2026-10-18 | Crear las tarjetas al completar la lección, en una sola función (`benkyo_complete_lesson`) | Conectar lección y tarjeta es una sola acción: evita que un paso a medias deje la lección completada sin tarjetas. Es idempotente, así que repetirla no duplica tarjetas | Aceptada |
 | ADR-023 | 2026-10-18 | Escribir el contenido inicial de la Fase 3 y marcarlo como borrador (`review_status = 'draft'`) | El contenido debe existir para probar el bucle completo, pero no lo valida solo la IA (ver §8). Cada fila nace en borrador y pasa a `reviewed` al revisarla; el vocabulario de prueba conserva `source = 'seed'` para poder reemplazarlo | Aceptada |
 | ADR-024 | 2026-10-18 | Corregir los ejercicios en el cliente con reglas puras | El contenido es propio y todavía no se publica para otras personas; la corrección así es lógica pura y comprobable, sin funciones `security definer`. Antes de publicar contenido para otros hay que mover la corrección al servidor y dejar de exponer las soluciones (`exercise_options.is_correct` y `exercises.answer_config`) | Aceptada |
-| ADR-025 | 2026-10-18 | Ampliar la navegación principal a cinco secciones, añadiendo «Progreso» | El progreso es una pantalla de primer nivel (ver §9) y necesita acceso directo; ajusta ADR-007. Cinco destinos siguen cabiendo en la barra inferior del móvil | Aceptada |
+| ADR-025 | 2026-10-18 | Ampliar la navegación principal a cinco secciones, añadiendo «Progreso» | El progreso es una pantalla de primer nivel (ver §9) y necesita acceso directo; ajusta ADR-007. Cinco destinos siguen cabiendo en la barra inferior del móvil | Aceptada (ver ADR-036) |
 | ADR-026 | 2026-10-18 | No crear `user_progress` todavía y calcular el progreso a partir de `review_cards`, `review_logs` y `lesson_progress` | Todo lo que muestra la página de progreso ya está en esas tablas; una fila por elemento duplicaría el estado que ya guarda `review_cards`. Se creará cuando haya una función que lo necesite, por ejemplo marcar un elemento como conocido fuera del ciclo de repaso | Aceptada |
 | ADR-027 | 2026-10-18 | Buscar en el diccionario en memoria sobre el catálogo completo, y aceptar la lectura en romaji además de en kana | El contenido propio es pequeño y curado (unos 180 elementos), así que cargarlo una vez y filtrarlo en el cliente da una búsqueda instantánea, sin ida y vuelta por tecla y sin funciones de lectura en el servidor. La coincidencia es lógica pura y comprobable. Converter romaji a hiragana evita depender de un teclado japonés físico (§9). Si el contenido crece hasta hacerlo pesado, se moverá la búsqueda al servidor (índices y/o búsqueda de texto completo) | Aceptada |
 | ADR-028 | 2026-10-18 | Añadir al estudio un elemento encontrado en el diccionario con la función `benkyo_create_card` | El cliente no conoce su `account_id`, así que no puede hacer un `insert` directo sin exponerlo; la función resuelve la cuenta desde la sesión, valida que el elemento exista y es idempotente (añadir dos veces devuelve la misma tarjeta). Es `security invoker`, así que sigue sujeta a RLS y nunca puede crear tarjetas ajenas | Aceptada |
 | ADR-029 | 2026-10-18 | Hacer la revisión editorial una pantalla de solo lectura (`/review`); el paso de `draft` a `reviewed` sigue en el SQL Editor | Revisar 188 filas sin ayuda de la aplicación es incómodo, así que conviene presentarlas agrupadas por tipo con sus datos. Escribir el estado desde el cliente abriría el `UPDATE` sobre todo el contenido a cualquier cuenta autenticada, o obligaría a una función `security definer`, y todavía no hace falta: el contenido es de solo lectura desde el cliente (ADR-023, ADR-024) y la revisión es un trabajo de una sola persona. Si algún día hay que escribir el estado desde la app, se hará con una función acotada que solo toque `review_status` | Aceptada (el contenido inicial ya está marcado: `supabase/reviewed.sql`) |
 | ADR-030 | 2026-10-18 | Estudiar cada silabario en una sola lección (`hiragana`, `katakana`), en cuadrícula, con quince ejercicios por lección generados desde el propio contenido | Repartir el gojūon en tres lecciones obligaba a saltar entre pantallas para ver el silabario entero y dejaba lecciones con dos o tres preguntas. Con una lección por silabario el contenido se ve completo y la cuadrícula ayuda a memorizar la tabla. Los quince ejercicios se generan en el seed (no a mano) para que no haya que escribirlos ni mantenerlos: alternan «carácter → romaji» y «romaji → carácter» y usan distractores de la misma fila, que son los que de verdad se confunden. Al completar la lección se crean 46 tarjetas, así que el repaso las sirve por tandas (`SESSION_LIMIT`) | Aceptada |
 | ADR-031 | 2026-10-18 | El repaso pregunta con cuatro opciones cuando la respuesta es corta: acertar vale «Bien» y fallar «Otra vez», y sigue programando FSRS | Reconocer la respuesta entre cuatro es más rápido que revelarla y autoevaluarse, y encaja con cómo se practican los kana. La calificación no se inventa: se traduce a dos de las cuatro notas de FSRS, que sigue decidiendo cuándo vuelve cada tarjeta (ADR-016, ADR-018). Se descartan el «Difícil» y el «Fácil» para no pedir dos decisiones por tarjeta. La gramática (respuesta larga) y las tarjetas sin tres distractores siguen con el método anterior. Con cuatro opciones hay un 25 % de acierto por azar, así que la primera pasada vale menos que un recuerdo real; por eso no se marca nada como «dominado» ni se retira la tarjeta del ciclo | Aceptada |
-| ADR-032 | 2026-10-18 | Pronunciar con la voz del navegador (Web Speech API, `ja-JP`) en lugar de con archivos de audio; el botón solo se muestra si el sistema tiene voz japonesa, y en los kanji se pronuncia la lectura | No hay que grabar, licenciar ni servir audio, y cada palabra nueva suena sin trabajo extra. Una voz sintética es peor que una grabación humana, pero sirve para lo que se busca ahora: poner sonido a lo que ya se estudia. El coste es que depende del sistema: si no hay voz japonesa, la función desaparece en lugar de sonar mal. El botón se esconde también en la pregunta del repaso hasta que se responde, porque oír la respuesta la revelaría. Reintroduce la voz que ADR-005 había dejado fuera del MVP | Aceptada |
+| ADR-032 | 2026-10-18 | Pronunciar con la voz del navegador (Web Speech API, `ja-JP`) en lugar de con archivos de audio; el botón solo se muestra si el sistema tiene voz japonesa, y en los kanji se pronuncia la lectura | No hay que grabar, licenciar ni servir audio, y cada palabra nueva suena sin trabajo extra. Una voz sintética es peor que una grabación humana, pero sirve para lo que se busca ahora: poner sonido a lo que ya se estudia. El coste es que depende del sistema: si no hay voz japonesa, la función desaparece en lugar de sonar mal. El botón se esconde también en la pregunta del repaso hasta que se responde, porque oír la respuesta la revelaría. Reintroduce la voz que ADR-005 había dejado fuera del MVP | Retirada (2026-12-01: la voz del navegador no funciona en Linux y no se puede probar en Windows) |
+| ADR-033 | 2026-11-26 | Proteger las rutas con un guardián en el cliente (`AuthGuard`) en lugar de middleware del servidor | Las páginas se generan como estáticas y la sesión de Supabase vive en `localStorage`, así que el servidor no puede leerla antes de hidratar; un middleware exigiría cambiar a sesiones por cookie. El guardián solo mejora la navegación (vuelve a `/login?next=…` y saca del formulario a quien ya entró): la protección real de los datos sigue siendo RLS | Aceptada |
+| ADR-034 | 2026-11-26 | Respaldar los datos personales con una exportación JSON desde `/profile`, sin importación automática | El MVP pide una estrategia de respaldo, no una restauración completa. El JSON conserva los nombres de columna de la base y omite `account_id`, así que se puede reimportar a mano con la cuenta de destino; el contenido compartido no se duplica porque vive en el `seed`. El historial se pagina para no truncarse en las 1000 filas de PostgREST. La importación automática queda para cuando haya una necesidad real | Aceptada |
+| ADR-035 | 2026-11-28 | Modelar la lectura como texto → frases → tokens | Una frase necesita traducción y lectura completa, pero el furigana y el detalle de una palabra se pintan por token; una simple división por caracteres no distingue partículas, formas conjugadas ni compuestos. Los tokens guardan lectura y significado, y enlazan opcionalmente con `learning_items` para añadir la palabra al estudio. El seed comprueba que la suma de `surface` reconstruye la frase. Las frases guardadas se retiraron el 2026-12-01 | Aceptada |
+| ADR-036 | 2026-11-28 | Añadir «Lectura» como sexto destino de la navegación principal | La lectura es una pantalla de primer nivel y no debía quedar escondida tras el diccionario o los cursos. En móvil la barra pasa a seis columnas con texto de 11 px y etiquetas truncables; las áreas táctiles siguen teniendo al menos 56 px. Ajusta ADR-025 | Aceptada |
 
 ### Plantilla para nuevas decisiones
 

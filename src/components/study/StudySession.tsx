@@ -11,8 +11,6 @@ import {
 } from '../../domain/scheduling/fsrs';
 import { buildCardQuiz } from '../../features/reviews/card-quiz';
 import { japaneseLang } from '../../lib/japanese';
-import { speechText } from '../../lib/speech';
-import SpeakButton from '../audio/SpeakButton.tsx';
 import {
 	loadStudyQueue,
 	newIdempotencyKey,
@@ -415,23 +413,17 @@ export default function StudySession() {
 				<p className="text-sm text-slate-500">
 					{LEARNING_ITEM_LABELS[current.content.itemType]}
 				</p>
-				<div className="flex items-center justify-center gap-2">
-					<p
-						lang={japaneseLang(current.content.prompt ?? '')}
-						className="text-3xl font-bold"
-					>
-						{current.content.prompt}
-					</p>
-					{(quiz ? chosen !== null : revealed) && (
-						<SpeakButton
-							text={speechText(
-								current.content.itemType,
-								current.content.prompt,
-								current.content.reading,
-							)}
-						/>
-					)}
-				</div>
+				<p
+					lang={japaneseLang(current.content.prompt ?? '')}
+					className={[
+						japaneseLang(current.content.prompt ?? '')
+							? 'text-5xl leading-tight'
+							: 'text-3xl',
+						'font-bold',
+					].join(' ')}
+				>
+					{current.content.prompt}
+				</p>
 
 				{quiz ? (
 					chosen !== null && (
@@ -439,7 +431,7 @@ export default function StudySession() {
 							{current.content.reading && (
 								<p
 									lang={japaneseLang(current.content.reading ?? '')}
-									className="text-xl text-slate-700"
+									className="text-2xl text-slate-700"
 								>
 									{current.content.reading}
 								</p>
@@ -468,7 +460,7 @@ export default function StudySession() {
 						{current.content.reading && (
 							<p
 								lang={japaneseLang(current.content.reading ?? '')}
-								className="text-xl text-slate-700"
+								className="text-2xl text-slate-700"
 							>
 								{current.content.reading}
 							</p>
